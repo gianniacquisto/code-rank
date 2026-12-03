@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "code-rank-dev",
+      "runtimeExecutable": "mise",
+      "runtimeArgs": ["exec", "--", "bin/rails", "server", "-p", "3000"],
+      "port": 3000
+    }
+  ]
+}
