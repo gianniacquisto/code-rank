@@ -1,7 +1,7 @@
 # ADR-0001: Star System
 
 ## Status
-Accepted
+Accepted. Superseded by ADR 0003.
 
 ## Context
 The original codebase used a `Vote` model with an integer column (`-1`, `0`, `1`) to let users rate technologies. This was causing two problems:
