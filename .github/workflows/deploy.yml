@@ -11,7 +11,7 @@ on:
     
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       DOCKER_BUILDKIT: 1
       RAILS_ENV: production
