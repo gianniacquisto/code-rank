@@ -10,9 +10,11 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     [
       "default-src 'self'", "script-src 'self' 'nonce-", "style-src 'self' 'nonce-",
       "img-src 'self' data:", "font-src 'self'", "object-src 'none'", "base-uri 'self'",
-      "form-action 'self'", "frame-ancestors 'none'"
+      "form-action 'self' https://github.com;", "frame-ancestors 'none'"
     ].each { |directive| assert_includes policy, directive }
-    assert_no_match(/unsafe-inline|unsafe-eval|https:/, policy)
+    assert_no_match(/unsafe-inline|unsafe-eval/, policy)
+    # GitHub, as the target of the sign-in form, is the only other host.
+    assert_equal [ "https://github.com" ], policy.scan(/https:[^\s;]*/)
     assert_nil response.headers["Content-Security-Policy-Report-Only"]
   end
 
@@ -31,32 +33,12 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
   end
 
   test "a flash alert is styled by class" do
-    post session_path, params: { email_address: "one@example.com", password: "wrong" }
+    OmniAuth.config.mock_auth[:github] = :invalid_credentials
+    sign_in_with_github
+    follow_redirect!
     follow_redirect!
 
-    assert_select "div.flash-alert", "Try another email address or password."
-    assert_nonced_page
-  end
-
-  test "a flash notice is styled by class" do
-    post passwords_path, params: { email_address: "nobody@example.com" }
-    follow_redirect!
-
-    assert_select "div.flash-notice"
-    assert_nonced_page
-  end
-
-  test "the password pages style their alert by class" do
-    token = users(:one).password_reset_token
-
-    put password_path(token), params: { password: "a", password_confirmation: "b" }
-    follow_redirect!
-    assert_select "div.flash-alert", "Passwords did not match."
-    assert_nonced_page
-
-    get edit_password_path("bogus")
-    follow_redirect!
-    assert_select "div.flash-alert", "Password reset link is invalid or has expired."
+    assert_select "div.flash-alert", "GitHub sign-in did not complete. Try again."
     assert_nonced_page
   end
 

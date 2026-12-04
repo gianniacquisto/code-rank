@@ -76,6 +76,8 @@ Defined in `.kamal/secrets` (tracked in git, so references only, never raw value
 - `config/master.key` (RAILS_MASTER_KEY)
 - `KAMAL_REGISTRY_PASSWORD` (Docker Hub token, from the environment)
 
+The id and secret of the production GitHub OAuth app, which sign-in uses, are not in `.kamal/secrets`: they live in `config/credentials.yml.enc`, under `github: { client_id:, client_secret: }`, and `config/master.key` decrypts them.
+
 ---
 
 ## Known Issues / Gaps

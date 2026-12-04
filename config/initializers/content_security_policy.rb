@@ -3,9 +3,9 @@
 # Application-wide Content Security Policy, enforced.
 # See https://guides.rubyonrails.org/security.html#content-security-policy-header
 #
-# No inline styles, event handlers or other hosts. A tag that has to be inline
-# carries the request's nonce; a feature that needs another source extends the
-# list here.
+# No inline styles or event handlers, and no other hosts except github.com as a
+# form target for sign-in. A tag that has to be inline carries the request's
+# nonce; a feature that needs another source extends the list here.
 
 Rails.application.configure do
   config.content_security_policy do |policy|
@@ -16,7 +16,8 @@ Rails.application.configure do
     policy.font_src        :self
     policy.object_src      :none
     policy.base_uri        :self
-    policy.form_action     :self
+    # Chrome applies form-action to the redirect that follows the POST to /auth/github.
+    policy.form_action     :self, "https://github.com"
     policy.frame_ancestors :none
   end
 

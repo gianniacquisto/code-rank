@@ -1,13 +1,13 @@
 Rails.application.routes.draw do
-  resources :users, only: [ :new, :create ]
-  resource :session
-  resources :passwords, param: :token
-  resources :technologies
+  # OmniAuth's middleware serves POST /auth/github and checks the callback before these run.
+  get "/auth/github/callback" => "sessions#create"
+  get "/auth/failure" => "sessions#failure"
+  resource :session, only: %i[ new destroy ]
+
   resources :technologies do
     resources :stars, only: [ :create ]
     delete "stars/unstar", to: "stars#destroy", as: :unstar_star
   end
-  resources :technologies
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   get "sitemap/sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }

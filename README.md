@@ -44,9 +44,19 @@ Run the remaining commands from the repo root, in that shell.
 - `bin/setup` installs the gems, runs `db:prepare` (which seeds the technologies), and starts the server. `bin/setup --skip-server` does the same without starting the server.
 - `bin/dev` starts the server on http://localhost:3000.
 
+**Signing in.** GitHub is the only way to sign in. To sign in on your machine you need the id and secret of the development GitHub OAuth app (callback `http://localhost:3000/auth/github/callback`) in `config/credentials/development.yml.enc`, under:
+
+```yaml
+github:
+  client_id: ...
+  client_secret: ...
+```
+
+Edit that file with `bin/rails credentials:edit --environment development`. Its key is `config/credentials/development.key`, which is never committed. Without the pair the app still runs, but signing in stops with "GitHub sign-in did not complete." The tests need neither the file nor the key.
+
 **Tests and checks.**
 
 - `bin/rails test` runs the tests.
 - `bin/ci` runs the whole local CI (`config/ci.rb`): setup, rubocop, the importmap audit, brakeman, the queue batch check, the tests, and the seeds.
 
-**Working in a git worktree.** Under a hidden path such as `.claude/worktrees/...`, `bin/rubocop` reports 22 `Layout/SpaceInsideArrayLiteralBrackets` offenses in `db/schema.rb`, `db/cache_schema.rb` and `db/cable_schema.rb`. They do not appear in CI or in the main checkout, so ignore them.
+**Working in a git worktree.** Under a hidden path such as `.claude/worktrees/...`, `bin/rubocop` reports `Layout/SpaceInsideArrayLiteralBrackets` offenses in `db/schema.rb`, `db/cache_schema.rb` and `db/cable_schema.rb`. They do not appear in CI or in the main checkout, so ignore them.
