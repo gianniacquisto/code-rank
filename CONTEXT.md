@@ -67,8 +67,6 @@ Defined in `.kamal/secrets` (tracked in git, so references only, never raw value
 ---
 
 ## Known Issues / Gaps
-- `/sitemap.xml` returns 404 — no sitemap implemented
-- `/robots.txt` is minimal (99 bytes)
 - No dedicated job worker server configured (commented out in `deploy.yml`)
 - Recurring Solid Queue job runs every ~hour to clear finished jobs (normal, healthy)
 - Constant scanner noise: `/wp-admin/install.php` probes from various IPs (normal for any public server)
