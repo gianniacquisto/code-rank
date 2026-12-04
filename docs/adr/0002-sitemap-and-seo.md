@@ -49,3 +49,6 @@ Use the `sitemap_generator` gem for sitemap generation with the following config
 
 ## Migration
 No migration needed — this is a new feature. The sitemap is generated on first run and refreshed daily.
+
+## Revisited (2026-12-04)
+The nightly 2am job never produced a sitemap in production, so the "all public pages are listed", "automatic updates" and "observable" consequences above never held. The job failed every night and nothing alerted anyone. [ADR 0004](0004-sitemap-rendered-on-request.md) replaces the design: the sitemap is rendered on request. Read that ADR for what replaced the gem, the job and the generated file.
