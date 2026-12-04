@@ -27,9 +27,12 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 - Kamal proxy (`kamal-proxy:v0.9.2`) handles SSL termination on ports 80/443
 
 ### CI/CD
-- GitHub Actions on push to `main`: Brakeman → Importmap audit → Rubocop → Tests → `kamal deploy`
-- Deploy workflow uses `RAILS_MASTER_KEY`, `SECRET_KEY_BASE`, `KAMAL_REGISTRY_PASSWORD` from GitHub secrets
+- GitHub Actions on push to `main`: the CI workflow (`ci.yml`) runs Brakeman, Importmap audit, Rubocop and Tests, then its `deploy` job calls `deploy.yml`, which runs `bundle exec kamal deploy`. The job needs all four checks: if any fails, nothing deploys. Pull request runs never deploy
+- Manual deploy: `gh workflow run deploy.yml` (or "Run workflow" on Deploy). It does **not** wait for the checks
+- Deploy workflow uses `RAILS_MASTER_KEY`, `KAMAL_REGISTRY_PASSWORD`, `SSH_PRIVATE_KEY` from GitHub secrets
 - Image published to Docker Hub as `gianniacquisto/code-rank`
+- **Deploy queue**: deploys run one at a time and a running one is not cancelled by a newer push. GitHub keeps one pending deploy per queue and the latest to arrive replaces it, so with three quick pushes the middle one is normally dropped
+- **Only the head of `main` deploys**: a push run whose commit is no longer the head logs "Skipping deploy" and ends green. So if the newer commit then fails CI, neither deploys until a later push passes. Likewise, if an older commit's CI finishes after the head's deploy is already pending, it replaces that pending deploy and then skips itself: run Deploy manually
 - **Deploy lock**: Kamal acquires a deploy lock automatically. Do **not** add `kamal lock release` before `kamal deploy` — it risks concurrent deploys if a previous run is slow.
 
 ---
@@ -57,10 +60,9 @@ Kamal names containers with the commit digest: `code-rank-web-<sha>`.
 Old containers from previous deploys stay as `Exited` — clean them up with `docker container prune` on the server if needed.
 
 ### Secrets
-Stored in `.kamal/secrets` (gitignored). Generated from:
+Defined in `.kamal/secrets` (tracked in git, so references only, never raw values; the Deploy workflow overwrites it on the runner). Locally it reads:
 - `config/master.key` (RAILS_MASTER_KEY)
-- `SECRET_KEY_BASE` (in `.kamal/secrets` directly)
-- `KAMAL_REGISTRY_PASSWORD` (Docker Hub token)
+- `KAMAL_REGISTRY_PASSWORD` (Docker Hub token, from the environment)
 
 ---
 
@@ -76,7 +78,7 @@ Stored in `.kamal/secrets` (gitignored). Generated from:
 ## Operational Notes
 
 ### Deploy lock troubleshooting
-Kamal uses a directory-based lock (`.kamal/lock-code-rank/`). If a GitHub Actions workflow is cancelled mid-deploy, the lock is left behind and blocks subsequent deploys. This is intentional — it prevents two deploys from running concurrently on the same server.
+Kamal uses a directory-based lock (`.kamal/lock-code-rank/`). Newer pushes do not cancel a running deploy, but if a deploy is cancelled by hand or the runner dies mid-deploy, the lock is left behind and blocks subsequent deploys. This is intentional — it prevents two deploys from running concurrently on the same server.
 
 **To clear a stuck lock:**
 ```bash
@@ -85,4 +87,4 @@ ssh -i ~/.ssh/id_rsa root@116.203.97.159 'rm -rf .kamal/lock-code-rank'
 
 **Why we don't auto-release the lock:** Adding `kamal lock release` before `kamal deploy` risks concurrent deploys if a previous run is still in progress. A stuck lock is rare and easy to clear; concurrent deploys are dangerous.
 
-- **kamal-proxy version**: Kamal 2.9.0 requires kamal-proxy ≥ v0.9.2. If upgrading kamal locally, update the proxy on the server first: set `.kamal/proxy/image_version` to the desired version, then `docker stop kamal-proxy && docker rm kamal-proxy` on the server, then `bin/kamal proxy boot`.
+- **kamal-proxy version**: Kamal 2.12.0 (the version in `Gemfile.lock`, used by CI and `bin/kamal`) requires kamal-proxy ≥ v0.9.2. If upgrading Kamal, update the proxy on the server first: set `.kamal/proxy/image_version` to the desired version, then `docker stop kamal-proxy && docker rm kamal-proxy` on the server, then `bin/kamal proxy boot`.
