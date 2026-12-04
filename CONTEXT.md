@@ -22,7 +22,7 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 
 ### Agent access to the server
 - Any command an agent runs that connects to the server (`ssh`, or a `bin/kamal` command that connects), reads included, needs the human's go-ahead in chat for that task. Having working access is not a go-ahead.
-- Without it, the usual evidence after a merge is a green `deploy` job in the `CI` run on `main` for that commit, whose log does **not** say "Skipping deploy". See `### CI/CD` for the skip rule. A manual deploy shows under the `Deploy` workflow instead.
+- Without it, the usual evidence after a merge is a green `deploy` job in the `CI` run on `main` for that commit, whose `bundle exec kamal deploy` step ran rather than being marked skipped. See `### CI/CD` for the skip rule. A manual deploy shows under the `Deploy` workflow instead.
 - What that shows: the new container passed the `/up` health check, so the `db:prepare` at boot succeeded. What it does not show: that a particular feature or job works in production. Report that as not verified; do not probe the server.
 
 ### Database at deploy
