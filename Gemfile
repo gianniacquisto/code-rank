@@ -58,4 +58,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Report test coverage, report-only: it never fails a run [https://github.com/simplecov-ruby/simplecov]
+  gem "simplecov", require: false
 end
