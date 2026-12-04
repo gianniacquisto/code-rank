@@ -62,13 +62,19 @@ check(connection.table_exists?(:solid_queue_batches), "queue migrations must cre
 check(connection.table_exists?(:solid_queue_batch_executions), "queue migrations must create solid_queue_batch_executions")
 check(SolidQueue::Batch.migrated?, "SolidQueue::Batch.migrated? should be true after the queue migrations")
 
+# A stand-in job: the batch only needs something to track, it never runs.
+class QueueBatchCheckJob < ActiveJob::Base
+  def perform
+  end
+end
+
 # The feature itself: enqueue a batch with one job through the solid_queue adapter.
 adapter_was = ActiveJob::Base.queue_adapter
 batch = nil
 begin
   ActiveJob::Base.queue_adapter = :solid_queue
   batch = SolidQueue::Batch.enqueue(description: "CI queue schema check") do
-    SitemapRefreshJob.perform_later
+    QueueBatchCheckJob.perform_later
   end
 ensure
   ActiveJob::Base.queue_adapter = adapter_was
