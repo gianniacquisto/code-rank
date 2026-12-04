@@ -4,7 +4,7 @@
 A Ruby on Rails 8 app for ranking and reviewing open source software. Built in the open to demystify web app development.
 
 ## Tech Stack
-- **Rails 8.1.3** / **Ruby 3.4.13**
+- **Rails 8.1.4.1** / **Ruby 3.4.13**
 - **SQLite3** (separate files for main DB, cache, queue, cable)
 - **Hotwire** (Turbo + Stimulus) via Importmap
 - **Puma** + **Thruster** (Rust HTTP accelerator)
