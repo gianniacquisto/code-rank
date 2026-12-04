@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # Deploys queue: cancelling a running one would leave the Kamal lock behind.
     concurrency:
       group: production
