@@ -1,7 +1,7 @@
 # ADR-0002: Sitemap and SEO
 
 ## Status
-Accepted
+Superseded in part by [ADR 0004](0004-sitemap-rendered-on-request.md): the gem, the daily regeneration, the generated files, the hardcoded host and the technology entries no longer apply. The URL, `robots.txt`, the link tag and the priorities still do.
 
 ## Context
 The application had two SEO gaps:
