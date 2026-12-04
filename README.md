@@ -12,10 +12,30 @@ Code Rank is a Ruby on Rails 8 app. The product brief, what the site is becoming
 
 **Prerequisites.** macOS with Homebrew, or any OS with a Ruby version manager. SQLite3 comes with macOS.
 
-**Ruby.** `.ruby-version` is the only place the Ruby version lives. Use any version manager that reads it:
+**Ruby.** `.ruby-version` is the only place the Ruby version lives. The steps below use mise with zsh, the macOS default shell.
 
-- mise: `brew install mise`, then `mise settings set idiomatic_version_file_enable_tools ruby` (one time, so mise reads `.ruby-version`), then `mise install`.
-- rbenv or asdf read `.ruby-version` with no extra step.
+1. Install mise and activate it in your shell (one time):
+
+   ```sh
+   brew install mise
+   echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+   ```
+
+2. Open a new terminal, so the activation takes effect. Without it, `ruby` is still the macOS system Ruby and the commands below fail. For another shell, see [mise's activation docs](https://mise.jdx.dev/getting-started.html).
+
+3. In the repo root, tell mise to read `.ruby-version` (one time), install that Ruby, and check it:
+
+   ```sh
+   mise settings set idiomatic_version_file_enable_tools ruby
+   mise install
+   ruby -v
+   ```
+
+   `ruby -v` should print the version named in `.ruby-version`.
+
+Another version manager works too if it takes the version from `.ruby-version` (rbenv does) and is set up in your shell by its own install instructions.
+
+Run the remaining commands from the repo root, in that shell.
 
 **Bundler.** The `BUNDLED WITH` line at the bottom of `Gemfile.lock` names the Bundler version. Install that version: `gem install bundler:<version>`.
 
