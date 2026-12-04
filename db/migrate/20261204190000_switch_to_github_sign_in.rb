@@ -18,7 +18,8 @@ class SwitchToGithubSignIn < ActiveRecord::Migration[8.1]
       t.index [ :provider, :uid ], unique: true
     end
 
-    execute "UPDATE users SET role = 'admin' WHERE adminFlag = 1"
+    # No migration creates adminFlag: only databases loaded from schema.rb have it, production does not.
+    execute "UPDATE users SET role = 'admin' WHERE adminFlag = 1" if column_exists?(:users, :adminFlag)
     # Every password-era cookie stops working. Cannot be undone.
     execute "DELETE FROM sessions"
   end
