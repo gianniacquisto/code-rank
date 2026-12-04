@@ -41,11 +41,11 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 
 ### Logs — the primary debugging tool
 ```bash
-bin/kamal logs --lines 100        # Last 100 log lines (RECOMMENDED)
-bin/kamal logs                    # Streams live logs (hangs — Ctrl+C to stop)
+bin/kamal app logs --lines 100    # Last 100 log lines, then exits (RECOMMENDED)
+bin/kamal logs                    # Streams live logs (hangs: Ctrl+C to stop)
 ```
 
-**Important**: `bin/kamal logs` without `--lines` uses `-f` (follow mode) and will hang after returning output. Always use `--lines N` for scripted/agent use.
+**Important**: `bin/kamal logs` is an alias for `app logs -f` (see `config/deploy.yml`), and extra arguments are appended to it, so it follows and hangs even with `--lines N`. For scripted/agent use, call `bin/kamal app logs --lines N`.
 
 ### Other useful commands
 ```bash
@@ -57,7 +57,7 @@ bin/kamal deploy                  # Deploy from local to production
 
 ### Container naming
 Kamal names containers with the commit digest: `code-rank-web-<sha>`.
-Old containers from previous deploys stay as `Exited` — clean them up with `docker container prune` on the server if needed.
+Each `kamal deploy` keeps the 5 most recent stopped containers (shown as `Exited`) and removes older ones, so there is normally nothing to clean up by hand.
 
 ### Secrets
 Defined in `.kamal/secrets` (tracked in git, so references only, never raw values; the Deploy workflow overwrites it on the runner). Locally it reads:
