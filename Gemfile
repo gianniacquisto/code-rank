@@ -18,6 +18,8 @@ gem "stimulus-rails"
 # Sign in with GitHub only (OmniAuth); the CSRF protection gem keeps the request phase POST with a token [https://github.com/omniauth/omniauth]
 gem "omniauth-github"
 gem "omniauth-rails_csrf_protection"
+# Not used directly. Floor for GHSA-pp92-crg2-gfv9: without it Bundler prefers hashie 6, which only old, vulnerable oauth2 allows
+gem "oauth2", ">= 2.0.22"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
