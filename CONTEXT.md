@@ -18,7 +18,17 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 ### Server
 - **IP**: `116.203.97.159` (Hetzner VPS)
 - **Domain**: `code-rank.com` (SSL via Let's Encrypt, handled by Kamal proxy)
-- **SSH key**: `~/.ssh/id_rsa` (user: `root`)
+- **SSH access**: by key, as the user in the `ssh` block of `config/deploy.yml` (root). Which key a machine uses is local setup and is not recorded here. A key loaded in ssh-agent is offered too, so it works even when the file listed under `ssh.keys` is not on that machine.
+
+### Agent access to the server
+- Any command an agent runs that connects to the server (`ssh`, or a `bin/kamal` command that connects), reads included, needs the human's go-ahead in chat for that task. Having working access is not a go-ahead.
+- Without it, the usual evidence after a merge is a green `deploy` job in the `CI` run on `main` for that commit, whose log does **not** say "Skipping deploy". See `### CI/CD` for the skip rule. A manual deploy shows under the `Deploy` workflow instead.
+- What that shows: the new container passed the `/up` health check, so the `db:prepare` at boot succeeded. What it does not show: that a particular feature or job works in production. Report that as not verified; do not probe the server.
+
+### Database at deploy
+- `kamal deploy` runs no database task (Kamal version as locked in `Gemfile.lock`).
+- `bin/docker-entrypoint` runs `./bin/rails db:prepare` at container boot when the container starts the Rails server (see the `CMD` in `Dockerfile`). It covers every database in `config/database.yml`.
+- So the schema on the persistent volume changes at container boot, and a failed prepare stops the boot: the `/up` health check never passes and the deploy fails.
 
 ### Architecture
 - **Single-server deployment** — no dedicated job worker server
@@ -38,6 +48,8 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 ---
 
 ## Kamal Commands (Production)
+
+Agents need the go-ahead described in `### Agent access to the server` before running these against production.
 
 ### Logs — the primary debugging tool
 ```bash
@@ -80,7 +92,7 @@ Kamal uses a directory-based lock (`.kamal/lock-code-rank/`). Newer pushes do no
 
 **To clear a stuck lock:**
 ```bash
-ssh -i ~/.ssh/id_rsa root@116.203.97.159 'rm -rf .kamal/lock-code-rank'
+ssh root@116.203.97.159 'rm -rf .kamal/lock-code-rank'
 ```
 
 **Why we don't auto-release the lock:** Adding `kamal lock release` before `kamal deploy` risks concurrent deploys if a previous run is still in progress. A stuck lock is rare and easy to clear; concurrent deploys are dangerous.
