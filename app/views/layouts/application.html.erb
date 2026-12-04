@@ -34,8 +34,11 @@
         <li><%= link_to "Add new technology", new_technology_path, class: "nav-link" %></li>
       </ul>
       <div class="nav-auth">
-        <%= button_to "Log in", session_path, method: :delete, class: "nav-button" unless authenticated? %>
-        <%= button_to "Log out", session_path, method: :delete, class: "nav-button" if authenticated? %>
+        <% if authenticated? %>
+          <%= button_to "Sign out", session_path, method: :delete, class: "nav-button" %>
+        <% else %>
+          <%= button_to "Sign in with GitHub", "/auth/github", data: { turbo: false }, class: "nav-button" %>
+        <% end %>
       </div>
     </nav>
 

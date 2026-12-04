@@ -1,0 +1,9 @@
+one:
+  user: one
+  provider: github
+  uid: "1001"
+
+two:
+  user: two
+  provider: github
+  uid: "1002"
