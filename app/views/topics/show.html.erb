@@ -1,0 +1,44 @@
+<% content_for :title, "#{@topic.name} - Code Rank" %>
+
+<div class="post topic">
+  <% if @topic.parent %>
+    <p class="topic-parent">Part of <%= link_to @topic.parent.name, topic_path(@topic.parent) %></p>
+  <% end %>
+  <h1><%= @topic.name %></h1>
+  <%= tag.p(@topic.description, class: "topic-description") if @topic.description.present? %>
+
+  <% if @children.any? %>
+    <ul class="post-topics topic-children">
+      <% @children.each do |child| %>
+        <li><%= link_to child.name, topic_path(child) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h2>Posts</h2>
+  <% if @posts.any? %>
+    <ul class="topic-posts">
+      <% @posts.each do |post| %>
+        <li>
+          <h3><%= link_to post.title, post_path(post) %></h3>
+          <p class="topic-post-meta">
+            <%= post.author.display_name %>,
+            <%= tag.time l(post.published_at.to_date, format: "%B %-d, %Y"), datetime: post.published_at.utc.iso8601 %>
+          </p>
+          <%= tag.p(post.summary) if post.summary.present? %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No posts yet.</p>
+  <% end %>
+
+  <% if @technologies.any? %>
+    <h2>Most linked technologies</h2>
+    <ul class="post-technologies topic-technologies">
+      <% @technologies.each do |technology| %>
+        <li><%= link_to_if technology.github_url.present?, technology.name, technology.github_url, rel: "nofollow ugc" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -4,7 +4,7 @@ What a post is and how the site treats it. The product reasons are in [vision.md
 
 ## The record
 
-A post is a title, an optional one-paragraph summary, a body in plain markdown, the technologies its author picks, a status, a license and the date of its first publish. Topics are not part of it yet. Title, summary and body are limited to 200, 1,000 and 100,000 characters.
+A post is a title, an optional one-paragraph summary, a body in plain markdown, the technologies and [topics](#topics) its author picks, a status, a license and the date of its first publish. Title, summary and body are limited to 200, 1,000 and 100,000 characters.
 
 - **Address:** `/posts/:slug`. The slug comes from the title, with a number added when it is taken. It follows the title while the post has never been published and is fixed from the first publish on. A removed post keeps its slug, so a published address is never given to another post. For the same reason a user who has posts cannot be deleted. A title with no Latin letters or digits gets the slug `post`.
 - **`published_at`** is the first publish and never changes.
@@ -20,7 +20,7 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 
 A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
 
-A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page and the sitemap, later listings, MCP and export, goes through it and never filters on the status alone.
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic pages and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
 
 ## Publishing
 
@@ -47,12 +47,29 @@ Each action writes one row to `moderation_events`: the admin (`actor_id`), the a
 
 Moderating technologies and topics is not part of the app yet.
 
+## Topics
+
+A topic is a problem area, such as web dev or vector search: a name, a slug, an optional description, an optional parent and a `reviewed` flag.
+
+- **Nesting is one level:** a root and its children. A parent must be a root, and a topic with children cannot be given a parent.
+- **Name** is unique whatever its case (an index on `lower(name)` holds that, for Latin letters), and at most 100 characters.
+- **Address:** `/topics/:slug`. The slug is the parameterized name and follows it. It is unique and never numbered: a name that gives a taken slug, no slug at all (no Latin letters or digits) or `new` is refused.
+- **`reviewed`** marks a topic an admin stands behind. The seeded ones are; nothing in the app creates another or changes the flag yet.
+
+An author attaches existing topics to a post, any number, roots and children alike. The post page lists them.
+
+A topic page is open to everyone, signed in or not. It shows the description, the parent or the children, and the publicly visible posts about the topic, newest first publish first, each once. A root's page counts its children's posts as its own; a child's page does not count its root's. Below them are the 10 technologies most of those posts link, ties by name. A technology links to its GitHub repository, as it has no page of its own yet.
+
+### The starting topics
+
+`db/topics.yml` lists them. `Topic.seed!` inserts the ones that are missing, matched by name whatever its case, and changes none that exist. `db/seeds.rb` calls it, and so did the data migration that brought the list to production, which only runs `db:prepare` and so never seeds an existing database. Editing the file therefore reaches new databases only: bringing a later addition to production takes a new migration.
+
 ## Rendering
 
 The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
 
 - Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes. Diagrams are drawn afterwards and have their own rule, below.
-- Every link carries `rel="nofollow ugc"`, as do the links to the author and the technologies.
+- Every link in a body carries `rel="nofollow ugc"`, as do the links to the author and the technologies. Links to topic pages are the site's own and carry none.
 - Only images served by this site are shown. An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
@@ -77,4 +94,4 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 ## Where else posts appear
 
-The sitemap lists publicly visible posts. No page lists posts yet, so an author finds a draft again only by its address.
+Topic pages list publicly visible posts, and the sitemap lists them and every topic page. No page lists an author's drafts, so an author finds one again only by its address.

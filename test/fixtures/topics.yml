@@ -1,0 +1,21 @@
+ai:
+  name: AI
+  slug: ai
+  description: Building with machine learning models.
+  reviewed: true
+
+llms:
+  name: LLMs
+  slug: llms
+  parent: ai
+  reviewed: true
+
+data:
+  name: Data
+  slug: data
+  reviewed: true
+
+web_dev:
+  name: Web dev
+  slug: web-dev
+  reviewed: true

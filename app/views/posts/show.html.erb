@@ -34,6 +34,14 @@
     <% end %>
   </p>
 
+  <% if @post.topics.any? %>
+    <ul class="post-topics">
+      <% @post.topics.sort_by { |topic| topic.name.downcase }.each do |topic| %>
+        <li><%= link_to topic.name, topic_path(topic) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
   <% if @post.technologies.any? %>
     <ul class="post-technologies">
       <% @post.technologies.sort_by(&:name).each do |technology| %>

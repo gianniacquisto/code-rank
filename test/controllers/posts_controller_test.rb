@@ -40,6 +40,48 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ technologies(:django) ], Post.sole.technologies.to_a
   end
 
+  test "an author attaches existing topics, replaces them and clears them" do
+    login_as @author
+    get new_post_path
+    assert_select ".topic-choices input[type=checkbox][name='post[topic_ids][]'][value=?]", topics(:llms).id.to_s
+    assert_select ".topic-choices label.topic-child", "LLMs"
+
+    id = topics(:llms).id
+    post posts_path, params: { post: { title: "Tagged", body: "b", topic_ids: [ "", id, id, "0#{id}" ] } }
+
+    assert_redirected_to post_path("tagged")
+    assert_equal [ topics(:llms) ], Post.sole.topics.to_a
+
+    get edit_post_path("tagged")
+    assert_select ".topic-choices input[checked][value=?]", id.to_s
+
+    patch post_path("tagged"), params: { post: { title: "", topic_ids: [ "", topics(:data).id ] } }
+    assert_response :unprocessable_entity
+    assert_equal [ topics(:llms) ], Post.sole.topics.to_a
+
+    patch post_path("tagged"), params: { post: { topic_ids: [ "" ] } }
+    assert_redirected_to post_path("tagged")
+    assert_empty Post.sole.topics
+  end
+
+  test "a post cannot create a topic or take one that does not exist" do
+    login_as @author
+
+    assert_no_difference [ "Topic.count", "Post.count" ] do
+      post posts_path, params: { post: { title: "New topic", body: "b", topic_ids: [ "0" ], topics_attributes: [ { name: "Mine" } ] } }
+    end
+    assert_response :not_found
+  end
+
+  test "a post page lists its topics, each linking to the topic's page" do
+    published = create_post(published: true, topics: [ topics(:llms), topics(:data) ])
+
+    get post_path(published)
+
+    assert_equal [ "Data", "LLMs" ], css_select(".post-topics a").map(&:text)
+    assert_select ".post-topics a[href='/topics/llms']", "LLMs"
+  end
+
   test "author, status, slug, license and first publish are not taken from the form" do
     login_as @author
 

@@ -14,7 +14,7 @@ ADR 0002 generated `public/sitemap/sitemap.xml` with the `sitemap_generator` gem
 ## Decision
 `SitemapsController#show` renders `/sitemap/sitemap.xml` on each request. There is no gem, job or file on disk.
 
-- **Listed pages:** only pages an anonymous visitor gets a 200 for. Today that is the root page (priority 1.0, changefreq daily) and each published post (priority 0.8, changefreq weekly, `lastmod` from `updated_at`). Technology pages join once they have a public page.
+- **Listed pages:** only pages an anonymous visitor gets a 200 for. Today that is the root page (priority 1.0, changefreq daily), each topic page (priority 0.6, changefreq weekly, no `lastmod`, since what it lists changes without the topic changing) and each publicly visible post, as [posts.md](../posts.md#status-and-who-sees-and-does-what) defines it (priority 0.8, changefreq weekly, `lastmod` from `updated_at`). Technology pages join once they have a public page.
 - **Host:** taken from the request (`root_url`). Production's `assume_ssl` makes it https.
 - **Caching:** public for one hour, with an ETag over the listed entries, so a conditional repeat request gets a 304.
 - **Access:** no sign-in required, and crawler user agents are served.
