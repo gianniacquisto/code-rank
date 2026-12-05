@@ -46,6 +46,11 @@ class User < ApplicationRecord
     end
   end
 
+  # The identity of the last sign-in with +provider+, or nil.
+  def latest_identity(provider)
+    identities.select { |identity| identity.provider == provider }.max_by { |identity| [ identity.updated_at, identity.id ] }
+  end
+
   def display_name
     name.presence || username.presence || "Unnamed author"
   end
@@ -68,8 +73,15 @@ class User < ApplicationRecord
   # returning user's email are never taken from the provider.
   def self.from_omniauth(auth)
     transaction do
-      user = Identity.find_by(provider: auth.provider, uid: auth.uid)&.user || first_sign_in(auth)
-      user.update!(username: auth.info.nickname, name: auth.info.name, avatar_url: auth.info.image)
+      identity = Identity.find_by(provider: auth.provider, uid: auth.uid)
+      user = identity&.user || first_sign_in(auth)
+      # username, name and avatar are this identity's from here on. Its updated_at
+      # says so, see User#latest_identity. Stamped only when another one is newer:
+      # the export's ETag reads it, and would otherwise show every sign-in.
+      identity.touch if identity && user.latest_identity(identity.provider) != identity
+      user.assign_attributes(username: auth.info.nickname, name: auth.info.name, avatar_url: auth.info.image)
+      # For the same reason a new avatar alone, which the export leaves out, moves no updated_at.
+      user.save!(touch: user.username_changed? || user.name_changed?)
       user
     end
   end

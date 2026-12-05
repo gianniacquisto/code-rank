@@ -39,6 +39,12 @@ class Post < ApplicationRecord
     slug
   end
 
+  # How a copy of the post credits it, as CC BY asks. +url+ is the post's address.
+  def attribution(url:)
+    terms = LICENSES.fetch(license)
+    %("#{title}" by #{author.display_name}, #{url}, licensed under #{terms[:name]} (#{terms[:url]}))
+  end
+
   # Publishes a draft. Answers false, with the reason in errors, when it cannot.
   def publish
     with_lock do
