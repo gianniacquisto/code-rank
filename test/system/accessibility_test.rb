@@ -203,10 +203,10 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
   test "an author writes and publishes a post with the keyboard alone" do
     sign_in_author
     visit root_path
-    assert_selector "nav button", text: "Sign out"
 
     tab_to "a", "Write a post"
     press :enter
+    assert_current_path new_post_path
     assert_selector "h1", text: "Write a post"
 
     tab_to "#post_title"
@@ -233,15 +233,17 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     assert_selector ".flash-notice", text: "Published."
     take_screenshot
 
-    { "Posts" => "Posts", "Topics" => "Topics", "Technologies" => "Technologies", "CodeRank" => "Code Rank" }.each do |link, heading|
+    [ [ "Posts", posts_path, "Posts" ], [ "Topics", topics_path, "Topics" ],
+      [ "Technologies", technologies_path, "Technologies" ], [ "CodeRank", root_path, "Code Rank" ] ].each do |link, path, heading|
       tab_to "nav a", link
       press :enter
+      assert_current_path path
       assert_selector "h1", text: heading
     end
 
     tab_to "nav button", "Sign out"
     press :enter
-    assert_selector "nav button", text: "Sign in with GitHub"
+    assert_selector "nav form[action='/auth/github']"
   end
 
   test "input borders can be told from the page, focused and not" do
@@ -264,7 +266,9 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     def sign_in
       visit new_session_path
       within("main") { click_button "Sign in with GitHub" }
-      assert_selector "nav button", text: "Sign out"
+      # By an attribute only the signed-in page has: reading the text of a button while
+      # its page is being left raises, past what Capybara retries.
+      assert_selector "nav form[action='#{session_path}']"
     end
 
     def sign_in_author
