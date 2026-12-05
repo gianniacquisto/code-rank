@@ -38,7 +38,7 @@ All of software and IT. The first focus is **AI, data and web development**.
 ### Stage 1: the MVP
 
 - Sign in with GitHub; email and password login removed.
-- Anyone signed in writes and publishes posts in an in-app markdown editor copied from Tandem, with mermaid diagrams and image uploads (PNG, SVG, WebP, up to 2 MB).
+- Anyone signed in writes and publishes posts in an in-app markdown editor (a plain textarea with a `/` menu of blocks), with mermaid diagrams and image uploads (PNG, SVG, WebP, up to 2 MB).
 - Posts link technologies and topics through a `[[` link menu and a tag field. A technology that does not exist yet is created immediately and marked unreviewed.
 - Technology pages list the posts that link to them, with GitHub's star count. Topic pages list their posts. The home page shows the latest posts and the topics.
 - Moderation: an admin role that can remove and restore posts, suspend users, and edit or merge technologies and topics; a daily limit of 3 posts for new accounts; `rel="nofollow ugc"` on links in posts; an admin page of recent posts and new technologies.

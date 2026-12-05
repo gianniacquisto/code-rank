@@ -1,5 +1,6 @@
 // The post form's image input: uploads the chosen file and writes its markdown into
 // the body at the cursor. Listens on the document, so it also works after a Turbo visit.
+import { replaceRange } from "post_editor"
 
 // A textarea nobody has been in has its cursor at the start. There the image goes to the end.
 const visited = new WeakSet()
@@ -60,5 +61,5 @@ function insert(textarea, markdown) {
   const [from, to] = visited.has(textarea) ? [textarea.selectionStart, textarea.selectionEnd] : [end, end]
   const before = from > 0 && textarea.value[from - 1] !== "\n" ? "\n" : ""
 
-  textarea.setRangeText(`${before}${markdown}\n`, from, to, "end")
+  replaceRange(textarea, from, to, `${before}${markdown}\n`)
 }

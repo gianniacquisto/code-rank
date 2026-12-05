@@ -14,7 +14,11 @@
 
   <div class="form-group">
     <%= form.label :body, "Body (markdown; a ```mermaid block draws a diagram)" %>
-    <%= form.text_area :body, class: "form-input post-source", rows: 20 %>
+    <%= form.text_area :body, class: "form-input post-source", rows: 20,
+          data: { post_editor: "post_body_menu" }, "aria-autocomplete": "list",
+          "aria-description": "Type / at the start of a line for blocks. Tab indents a list line. To leave from a list line, press Escape, then Tab." %>
+    <ul id="post_body_menu" class="slash-menu" role="listbox" aria-label="Blocks" hidden></ul>
+    <p class="editor-hint">Type / at the start of a line for blocks. Tab indents a list line; Escape, then Tab, leaves it.</p>
   </div>
 
   <%= render "posts/image_upload" %>
