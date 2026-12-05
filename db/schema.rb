@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -130,6 +130,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
     t.index ["slug"], name: "index_topics_on_slug", unique: true
   end
 
+  create_table "uploads", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "path", null: false
+    t.integer "byte_size", null: false
+    t.string "content_type", null: false
+    t.datetime "created_at", null: false
+    t.index ["path"], name: "index_uploads_on_path", unique: true
+    t.index ["user_id"], name: "index_uploads_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.boolean "adminFlag"
     t.datetime "created_at", null: false
@@ -159,4 +169,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
   add_foreign_key "technology_links", "technologies", column: "from_id"
   add_foreign_key "technology_links", "technologies", column: "to_id"
   add_foreign_key "topics", "topics", column: "parent_id"
+  add_foreign_key "uploads", "users"
 end

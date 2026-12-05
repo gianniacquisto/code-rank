@@ -16,6 +16,9 @@ module CodeRank
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Where uploaded images are written, see Upload. Under storage/, the persistent volume in production.
+    config.x.uploads_root = Rails.root.join("storage/uploads")
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

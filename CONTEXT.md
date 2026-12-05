@@ -37,6 +37,8 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 - **Single-server deployment** — no dedicated job worker server
 - Solid Queue runs **inside Puma** via `SOLID_QUEUE_IN_PUMA: true`
 - SQLite3 files stored in a **persistent Docker volume** (`code-rank-storage:/rails/storage`)
+- Uploaded images are plain files on the same volume, under `storage/uploads` (see [docs/posts.md](docs/posts.md#images)); a backup has to include them
+- kamal-proxy refuses request bodies over 3 MB (`proxy.buffering` in `config/deploy.yml`); the setting applies at the next deploy
 - Kamal proxy (`kamal-proxy:v0.9.2`) handles SSL termination on ports 80/443
 
 ### CI/CD
