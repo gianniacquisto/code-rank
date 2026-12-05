@@ -1,4 +1,12 @@
 <% content_for :title, "#{@post.title} - Code Rank" %>
+<% content_for :description, @post.summary if @post.summary.present? %>
+<% content_for :head do %>
+  <meta property="og:title" content="<%= @post.title %>">
+  <meta property="og:description" content="<%= content_for(:description).presence || ApplicationHelper::DEFAULT_DESCRIPTION %>">
+  <meta property="og:url" content="<%= post_url(@post) %>">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Code Rank">
+<% end %>
 <% if @markdown.diagram? %>
   <%# A full page load in and out, so the looser style policy of this page stays on this page. %>
   <% content_for :full_page_loads, "true" %>
