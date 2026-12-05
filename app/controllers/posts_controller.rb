@@ -30,6 +30,24 @@ class PostsController < ApplicationController
   def edit
   end
 
+  # The post page for what is in the form. The post is a new one that is never saved,
+  # also from the edit form, so nothing of the post being edited changes.
+  def preview
+    @post = Current.user.posts.new(post_params.slice(:title, :summary, :body))
+    # Rendering costs by the size, so what could not be saved is not rendered.
+    @post.validate
+    too_long = @post.errors.select { |error| error.type == :too_long }
+    return render plain: too_long.map(&:full_message).to_sentence, status: :unprocessable_entity if too_long.any?
+
+    @preview = true
+    @markdown = PostMarkdown.new(@post.body)
+    # In memory only, on a new record.
+    @post.technologies = Technology.where(id: post_params.fetch(:technology_ids, []) | @markdown.technology_ids).to_a
+    @post.topics = Topic.where(id: post_params.fetch(:topic_ids, []) | @markdown.topic_ids).to_a
+    allow_inline_styles if @markdown.diagram?
+    render :show
+  end
+
   def update
     if save_post
       redirect_to @post, notice: "Saved."
@@ -48,7 +66,17 @@ class PostsController < ApplicationController
       Post.transaction do
         @post.assign_attributes(post_params)
         @post.save or raise ActiveRecord::Rollback
+        join_linked
+        true
       end
+    end
+
+    # What the body links is joined too. Taking a link out leaves the join to the author.
+    # After the save, so only a body of an allowed size is rendered.
+    def join_linked
+      markdown = PostMarkdown.new(@post.body)
+      @post.technology_ids |= markdown.technology_ids
+      @post.topic_ids |= markdown.topic_ids
     end
 
     def post_params

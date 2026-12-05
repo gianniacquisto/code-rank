@@ -439,7 +439,7 @@ th a.current.desc::after {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* The / menu under the post body, and the hint about it */
+/* The / and [[ menu under the post body, and the hint about it */
 .slash-menu {
     max-width: 20em;
     margin: 4px 0 0;
@@ -464,6 +464,13 @@ th a.current.desc::after {
 .slash-menu li[aria-selected="true"] {
     background-color: #282c34;
     color: #ffffff;
+}
+
+.slash-menu-kind {
+    float: right;
+    margin-left: 12px;
+    opacity: 0.7;
+    font-size: 0.9em;
 }
 
 .editor-hint {

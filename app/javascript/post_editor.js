@@ -1,5 +1,6 @@
 // The post body is a plain textarea, and typing, deleting, selecting and the clipboard
-// stay the browser's. This adds a / menu of blocks and Tab on list lines, nothing else.
+// stay the browser's. This adds a / menu of blocks, a [[ menu of what a post can link
+// and Tab on list lines, nothing else.
 // Listens on the document, so it also works after a Turbo visit.
 
 const BODY = "textarea[data-post-editor]"
@@ -24,8 +25,9 @@ const ENTRIES = [
 const LIST_LINE = /^( *)([-*+]|\d{1,9}[.)])(?=[ \t]|$)/
 const THEMATIC_BREAK = /^ *([-*_])( *\1){2,} *$/
 
-// The open menu: { textarea, list, slash, head, tail, query, matches, active }, or null.
-// head is the text up to the / and tail the text behind it, both as they were when it opened.
+// The open menu: { textarea, list, links, head, tail, query, matches, active }, or null.
+// links says it is the [[ menu. head is the text up to the / or [[ and tail the text
+// behind it, both as they were when it opened.
 let menu = null
 // Set by Escape, so that the next Tab leaves the textarea.
 let leaving = false
@@ -88,16 +90,19 @@ function lineNumber(value, position) {
   return value.slice(0, position).split("\n").length - 1
 }
 
-function open(textarea, slash) {
-  const start = lineStart(textarea.value, slash)
-  if (textarea.value.slice(start, slash).trim() || codeLines(textarea.value)[lineNumber(textarea.value, start)]) return
+// cursor is where the typed / or [[ ends.
+function open(textarea, cursor, links) {
+  const { value } = textarea
+  if (codeLines(value)[lineNumber(value, cursor)]) return
+  // A block starts its line, a link goes anywhere.
+  if (!links && value.slice(lineStart(value, cursor), cursor - 1).trim()) return
 
   const list = document.getElementById(textarea.dataset.postEditor)
-  const head = textarea.value.slice(0, slash + 1)
-  const tail = textarea.value.slice(slash + 1)
-  menu = { textarea, list, slash, head, tail, query: null, matches: [], active: 0 }
+  list.setAttribute("aria-label", links ? "Technologies and topics" : "Blocks")
+  const head = value.slice(0, cursor)
+  const tail = value.slice(cursor)
+  menu = { textarea, list, links, head, tail, query: null, matches: [], active: 0 }
   update()
-  list.scrollIntoView({ block: "nearest" })
 }
 
 function close() {
@@ -118,24 +123,53 @@ function update() {
   const { value, selectionStart: from, selectionEnd: to } = textarea
   const atEnd = from === to && from >= head.length && value.startsWith(head) && value.slice(from) === tail
   const query = value.slice(head.length, from)
-  if (!atEnd || query.includes("\n") || /^\s/.test(query)) return close()
+  // A bracket ends a link, so it ends its menu.
+  if (!atEnd || query.includes("\n") || /^\s/.test(query) || (menu.links && /[\[\]]/.test(query))) return close()
   if (query === menu.query) return
 
   menu.query = query
-  menu.matches = ENTRIES.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()))
+  if (menu.links) {
+    // Until the answer comes, only what still fits stays.
+    show(menu.matches.filter(({ name }) => name.toLowerCase().startsWith(query.toLowerCase())))
+    fetchTargets(menu, query)
+  } else {
+    show(ENTRIES.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase())))
+  }
+}
+
+function show(matches) {
+  const first = menu.list.hidden
+  menu.matches = matches
   menu.active = 0
   render()
+  if (first && !menu.list.hidden) menu.list.scrollIntoView({ block: "nearest" })
+}
+
+// An answer for a menu or a query that is gone by then is dropped. No answer, such
+// as after a sign-in ran out, leaves nothing to pick.
+async function fetchTargets(asked, query) {
+  const address = `${asked.textarea.dataset.linkTargets}?${new URLSearchParams({ q: query })}`
+  const targets = await fetch(address, { headers: { Accept: "application/json" } })
+    .then(response => response.json())
+    .catch(() => [])
+  if (menu === asked && menu.query === query) show(targets)
 }
 
 function render() {
   const { textarea, list, matches, active } = menu
-  list.replaceChildren(...matches.map(({ name }, index) => {
+  list.replaceChildren(...matches.map(({ name, type }, index) => {
     const option = document.createElement("li")
     option.id = `${list.id}_${index}`
     option.setAttribute("role", "option")
     option.setAttribute("aria-selected", index === active)
     option.dataset.index = index
     option.textContent = name
+    if (type) {
+      const kind = document.createElement("span")
+      kind.className = "slash-menu-kind"
+      kind.textContent = type
+      option.append(" ", kind)
+    }
     return option
   }))
   list.hidden = matches.length === 0
@@ -155,12 +189,23 @@ function move(step) {
   render()
 }
 
+// Writes the link after the [[, which stays, over what was typed since.
+function pickTarget(textarea, from, tail, { type, name }) {
+  // Closing brackets already behind it are not doubled.
+  const closed = tail.startsWith("]]")
+  replaceRange(textarea, from, textarea.selectionStart, `${type}:${name}${closed ? "" : "]]"}`)
+  if (closed) textarea.setSelectionRange(textarea.selectionStart + 2, textarea.selectionStart + 2)
+}
+
 function pick(index) {
-  const { textarea, slash } = menu
+  const { textarea, links, head, tail } = menu
   const entry = menu.matches[index]
   const cursor = textarea.selectionStart
   close()
 
+  if (links) return pickTarget(textarea, head.length, tail, entry)
+
+  const slash = head.length - 1
   if (entry.image) {
     replaceRange(textarea, slash, cursor, "")
     document.querySelector(`input[type=file][data-image-upload-into="${textarea.id}"]`)?.click()
@@ -290,7 +335,18 @@ document.addEventListener("input", event => {
   if (event.inputType === "historyUndo") restoreCursor(textarea)
   if (menu?.textarea === textarea) update()
   // Only a typed slash opens it, not a pasted one.
-  if (!menu && event.inputType === "insertText" && event.data === "/") open(textarea, textarea.selectionStart - 1)
+  if (event.inputType !== "insertText") return
+
+  const cursor = textarea.selectionStart
+  if (event.data === "[" && textarea.value.slice(cursor - 2, cursor) === "[[") {
+    // Over a / menu that matches nothing by now.
+    if (!menu || menu.list.hidden) {
+      close()
+      open(textarea, cursor, true)
+    }
+  } else if (!menu && event.data === "/") {
+    open(textarea, cursor, false)
+  }
 })
 
 document.addEventListener("selectionchange", () => {

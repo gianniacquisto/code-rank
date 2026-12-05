@@ -132,6 +132,68 @@ class PostMarkdownTest < ActiveSupport::TestCase
     assert_equal [ 300, 501 ], [ doc.css("h2").size, doc.css("tr").size ]
   end
 
+  test "a link to a known technology or topic goes to its page, without nofollow" do
+    doc = render_markdown("We use [[technology:rails]] for [[topic:Web dev]] and [a](https://example.com/a).\n")
+
+    links = doc.css("a.wikilink")
+    assert_equal [ [ "rails", "/technologies/rails", nil ], [ "Web dev", "/topics/web-dev", nil ] ],
+      links.map { |link| [ link.text, link["href"], link["rel"] ] }
+    assert_equal "nofollow ugc", doc.at_css("a[href='https://example.com/a']")["rel"]
+    assert_equal "We use rails for Web dev and a.", doc.text.strip
+  end
+
+  test "a link resolves by name whatever its case, or by that name's slug" do
+    postgres = Technology.create!(name: "Postgres Pro")
+    doc = render_markdown("[[technology:RAILS]] [[technology:postgres-pro]] [[topic:llms]] [[topic:web-dev]]")
+
+    assert_equal [ "/technologies/rails", "/technologies/#{postgres.slug}", "/topics/llms", "/topics/web-dev" ], doc.css("a.wikilink").map { |link| link["href"] }
+  end
+
+  test "an unknown or renamed name stays plain text" do
+    technology = Technology.create!(name: "Old Name")
+    technology.update!(name: "New Name")
+    source = "[[technology:nothing]] [[technology:Old Name]] [[technology:old-name]] [[topic:rails]] [[person:rails]] [[technology:rails#]]"
+    doc = render_markdown(source)
+
+    assert_empty doc.css("a")
+    assert_equal source, doc.text.strip
+    assert_equal "/technologies/old-name", render_markdown("[[technology:new-name]]").at_css("a.wikilink")["href"]
+  end
+
+  test "links inside code, pre and a are ignored" do
+    markdown = PostMarkdown.new("`[[technology:rails]]`\n\n```\n[[technology:rails]]\n```\n\n[see [[technology:django]]](https://example.com)\n\n```mermaid\n[[technology:react]]\n```\n")
+
+    assert_empty Nokogiri::HTML5.fragment(markdown.to_html).css("a.wikilink")
+    assert_equal [ [], [] ], [ markdown.technology_ids, markdown.topic_ids ]
+  end
+
+  test "answers what it links, each once, with one lookup for each kind" do
+    markdown = PostMarkdown.new("[[technology:rails]] [[technology:Rails]] [[technology:django]] [[topic:AI]] [[topic:none]]\n\n" * 20)
+
+    rails, django, ai = technologies(:rails).id, technologies(:django).id, topics(:ai).id
+    queries = []
+    callback = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      assert_equal [ rails, django ].sort, markdown.technology_ids.sort
+      assert_equal [ ai ], markdown.topic_ids
+      markdown.to_html
+    end
+    assert_equal 2, queries.size
+  end
+
+  test "a heading with a link takes its id from the words shown" do
+    doc = render_markdown("## Why [[technology:rails]]\n")
+
+    assert_equal "h-why-rails", doc.at_css("h2")["id"]
+    assert_equal "nofollow ugc", doc.at_css("h2 a.anchor")["rel"]
+  end
+
+  test "thousands of links render quickly" do
+    doc = assert_renders_within(5) { render_markdown("[[technology:rails]] " * 4500) }
+
+    assert_equal 4500, doc.css("a.wikilink").size
+  end
+
   private
     def assert_renders_within(seconds)
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)

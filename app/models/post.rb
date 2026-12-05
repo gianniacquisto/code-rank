@@ -9,7 +9,7 @@ class Post < ApplicationRecord
   LICENSES = { LICENSE => { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" } }.freeze
   NEW_ACCOUNT_PUBLISH_LIMIT = 3
   # Slugs that routes under /posts already take.
-  RESERVED_SLUGS = %w[new].freeze
+  RESERVED_SLUGS = %w[new preview].freeze
 
   belongs_to :author, class_name: "User", inverse_of: :posts
   has_many :post_technologies, dependent: :destroy

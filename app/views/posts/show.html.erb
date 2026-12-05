@@ -1,11 +1,13 @@
-<% content_for :title, "#{@post.title} - Code Rank" %>
+<% content_for :title, "#{@preview ? "Preview: " : ""}#{@post.title} - Code Rank" %>
 <% content_for :description, @post.summary if @post.summary.present? %>
-<% content_for :head do %>
-  <meta property="og:title" content="<%= @post.title %>">
-  <meta property="og:description" content="<%= content_for(:description).presence || ApplicationHelper::DEFAULT_DESCRIPTION %>">
-  <meta property="og:url" content="<%= post_url(@post) %>">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Code Rank">
+<% unless @preview %>
+  <% content_for :head do %>
+    <meta property="og:title" content="<%= @post.title %>">
+    <meta property="og:description" content="<%= content_for(:description).presence || ApplicationHelper::DEFAULT_DESCRIPTION %>">
+    <meta property="og:url" content="<%= post_url(@post) %>">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Code Rank">
+  <% end %>
 <% end %>
 <% if @markdown.diagram? %>
   <%# A full page load in and out, so the looser style policy of this page stays on this page. %>
@@ -17,7 +19,9 @@
 <% end %>
 
 <article class="post">
-  <% if @post.removed? %>
+  <% if @preview %>
+    <p class="post-status">Preview, not saved. Close this tab to keep editing.</p>
+  <% elsif @post.removed? %>
     <p class="post-status">Removed: visible to admins only.</p>
   <% elsif @post.author.suspended? %>
     <p class="post-status">Hidden: the author is suspended. Visible to admins only.</p>
@@ -58,14 +62,14 @@
     </ul>
   <% end %>
 
-  <% if @post.editable_by?(Current.user) %>
+  <% if !@preview && @post.editable_by?(Current.user) %>
     <p class="post-actions">
       <%= link_to "Edit", edit_post_path(@post) %>
       <%= link_to "Publish", new_post_publication_path(@post) if @post.draft? && @post.authored_by?(Current.user) %>
     </p>
   <% end %>
 
-  <% if Current.user&.admin? %>
+  <% if !@preview && Current.user&.admin? %>
     <p class="post-actions">
       <%= link_to(@post.removed? ? "Restore post" : "Remove post", admin_post_removal_path(@post)) unless @post.draft? %>
       <% if author.suspended? %>
