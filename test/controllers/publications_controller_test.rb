@@ -39,6 +39,22 @@ class PublicationsControllerTest < ActionDispatch::IntegrationTest
     assert second.reload.published?
   end
 
+  test "the publish page tells every author the licence and links how licences work" do
+    @author.update!(accepted_license_at: Time.current, accepted_license: "CC-BY-4.0")
+
+    [ @author, users(:two) ].each do |user|
+      login_as user
+      draft = user.posts.create!(title: "By #{user.id}", body: "b")
+      get new_post_publication_path(draft)
+
+      assert_select "main p", "Your post is published under CC BY 4.0. How licences work on Code Rank." do
+        assert_select "a[href=?]", "https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0"
+        assert_select "a[href=?]", "/license", "How licences work on Code Rank."
+      end
+      logout
+    end
+  end
+
   test "a published draft is readable by a guest" do
     login_as @author
     post post_publication_path(@draft), params: { accept_license: "1" }

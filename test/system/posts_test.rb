@@ -34,6 +34,8 @@ class PostsSystemTest < ApplicationSystemTestCase
     assert_selector ".post-status", text: "Draft"
     assert_diagrams_drawn
     click_link "Publish"
+    assert_link "How licences work on Code Rank.", href: "/license"
+    take_screenshot
     check "accept_license"
     click_button "Publish"
 

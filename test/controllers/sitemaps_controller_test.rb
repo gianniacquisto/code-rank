@@ -10,7 +10,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     "no user agent" => nil
   }
 
-  test "signed out visitor gets a urlset of the root URL, the post and topic indexes, every topic page and every technology page" do
+  test "signed out visitor gets a urlset of the root URL, the post and topic indexes, the licences page, every topic page and every technology page" do
     get SITEMAP_PATH
 
     assert_response :success
@@ -21,7 +21,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal SITEMAP_NAMESPACE, document.root.namespace.href
 
     locations = document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
-    assert_equal [ root_url, posts_url, topics_url, *topic_urls, *technology_urls ], locations
+    assert_equal [ root_url, posts_url, topics_url, license_url, *topic_urls, *technology_urls ], locations
     assert_equal "1.0", document.at_xpath("//s:priority", s: SITEMAP_NAMESPACE).text
     assert_equal "daily", document.at_xpath("//s:changefreq", s: SITEMAP_NAMESPACE).text
   end
@@ -53,7 +53,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     get SITEMAP_PATH
 
     document = Nokogiri::XML(response.body) { |config| config.strict }
-    assert_equal [ root_url, posts_url, topics_url, *topic_urls, *technology_urls, post_url(published) ], document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
+    assert_equal [ root_url, posts_url, topics_url, license_url, *topic_urls, *technology_urls, post_url(published) ], document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
     assert_equal published.updated_at.utc.iso8601, document.xpath("//s:lastmod", s: SITEMAP_NAMESPACE).last.text
   end
 

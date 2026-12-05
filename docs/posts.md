@@ -26,6 +26,8 @@ A post is **publicly visible** when it is `published` and its author is not susp
 
 Publishing needs a body. The first time, the author agrees to CC BY 4.0; `users.accepted_license_at` and `users.accepted_license` record when and which version, and the question is not asked again.
 
+The publish page tells every author, first time or not, that the post goes out under CC BY 4.0 and links `/license`. That page is open to everyone and states what covers each kind of material: posts, the site's code, the facts fetched from GitHub and the text the site writes itself. Its wording is a legal statement, so a change to it is the owner's decision, and anything that changes what one of those four is licensed under has to change the page too.
+
 An account younger than 7 days publishes at most 3 posts in any 24 hours. The count goes by `published_at`, so a post removed afterwards still counts.
 
 ## Moderation
@@ -129,4 +131,4 @@ These pages are open to everyone and show publicly visible posts only, newest fi
 - `/topics` lists every topic, each root followed by its children (indented), with post counts. A count includes the children's posts as the [topic page](#topics) does, and zero is shown.
 - Topic and technology pages list their posts.
 
-The nav links the home page (the brand), Posts, Topics and Technologies; a signed-in user also gets "Write a post", and an admin "Admin". The sitemap lists `/`, `/posts`, `/topics`, every topic and technology page and every publicly visible post. [`/export.json`](export.md) carries every publicly visible post with its whole body, but not the [image files](export.md#uploaded-images) the body links to. No page lists an author's drafts, so an author finds one again only by its address.
+The nav links the home page (the brand), Posts, Topics and Technologies; a signed-in user also gets "Write a post", and an admin "Admin". The sitemap lists `/`, `/posts`, `/topics`, `/license`, every topic and technology page and every publicly visible post. Every page ends in a footer that links `/license` and the source repository. [`/export.json`](export.md) carries every publicly visible post with its whole body, but not the [image files](export.md#uploaded-images) the body links to. No page lists an author's drafts, so an author finds one again only by its address.
