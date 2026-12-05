@@ -3,6 +3,11 @@
 <%= form_with model: post, class: "modern-form post-form", data: { turbo: false }, authenticity_token: form_authenticity_token do |form| %>
   <%= render "posts/errors", post: post %>
 
+  <%# The editor's script adds one for each Create picked in its [[ menu. %>
+  <% Array(@new_technologies).each do |name| %>
+    <%= hidden_field_tag "post[new_technologies][]", name, id: nil %>
+  <% end %>
+
   <div class="form-group">
     <%= form.label :title %>
     <%= form.text_field :title, class: "form-input", required: true, maxlength: 200 %>

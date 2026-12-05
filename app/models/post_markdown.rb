@@ -48,6 +48,12 @@ class PostMarkdown
     linked_ids("topic")
   end
 
+  # The names the body links as technologies that none has, each once, in body order.
+  def unknown_technology_names
+    document
+    @written.filter_map { |kind, name| name.strip.presence if kind == "technology" && !@targets.key?([ kind, name ]) }.uniq(&:downcase)
+  end
+
   private
     def linked_ids(kind)
       document
@@ -109,7 +115,8 @@ class PostMarkdown
     # In text only, and not where it is code or already a link.
     def link_wikilinks(fragment)
       texts = fragment.xpath(".//text()[contains(., '[[')][not(ancestor::code or ancestor::pre or ancestor::a)]")
-      @targets = look_up(texts.flat_map { |text| text.text.scan(WIKILINK) }.uniq)
+      @written = texts.flat_map { |text| text.text.scan(WIKILINK) }.uniq
+      @targets = look_up(@written)
       return if @targets.empty?
 
       texts.each do |text|

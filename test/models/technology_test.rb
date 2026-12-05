@@ -43,6 +43,12 @@ class TechnologyTest < ActiveSupport::TestCase
     end
   end
 
+  test "the database refuses a repeated name, whatever its case" do
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      Technology.insert!({ name: "RAILS", slug: "copy" })
+    end
+  end
+
   test "a blank github_repo is stored as nil, and many technologies have none" do
     first = Technology.create!(name: "first", github_repo: "")
     second = Technology.create!(name: "second", github_repo: nil)

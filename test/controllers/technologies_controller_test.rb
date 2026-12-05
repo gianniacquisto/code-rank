@@ -122,7 +122,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a row left without a slug is listed and read by its id" do
-    Technology.insert!({ name: "Late" })
+    Technology.insert!({ name: "Late", reviewed: true })
     late = Technology.find_by!(name: "Late")
 
     get technologies_path
@@ -136,6 +136,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
     @rails.update_columns(github_stars: 57_123, github_fetched_at: Time.utc(2026, 12, 5))
     technologies(:react).update_columns(reviewed: false)
     create_post("One")
+    create_post("Two", technologies: [ technologies(:react) ])
 
     get technologies_path
 
@@ -147,6 +148,22 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes css_select("#technologies li:first-child").text, "star"
     assert_select "#technologies li:last-child .badge", "unreviewed"
     assert_select "#technologies li .badge", 1
+  end
+
+  test "the list leaves out an unreviewed technology until a publicly visible post links it" do
+    drafted = Technology.create!(name: "Drafted")
+    post = create_post("Draft", publish: false, technologies: [ drafted ])
+
+    get technologies_path
+    assert_equal %w[ django rails react ], listed
+
+    assert post.publish
+    get technologies_path
+    assert_equal %w[ django Drafted rails react ], listed
+
+    @author.update!(suspended_at: Time.current)
+    get technologies_path
+    assert_equal %w[ django rails react ], listed
   end
 
   test "the list sorts by GitHub stars, those without any last" do

@@ -137,7 +137,8 @@ class GithubSyncJobTest < ActiveSupport::TestCase
   end
 
   test "updates a row the validations would refuse today" do
-    Technology.insert!({ name: "Rails", slug: "rails-2" })
+    @rails.update_columns(homepage_url: "http://rubyonrails.org")
+    assert_not @rails.valid?
 
     stub_github(github_response(200, body: REPOSITORY)) { GithubSyncJob.perform_now(@rails) }
 

@@ -63,24 +63,30 @@ class PostsController < ApplicationController
 
     # Assigning technology_ids or topic_ids to a saved post writes at once, so a post that does not validate rolls it back.
     def save_post
+      # What the [[ menu's Create was picked for. The form keeps it when the post does not save.
+      @new_technologies = post_params.fetch(:new_technologies, [])
       Post.transaction do
-        @post.assign_attributes(post_params)
+        @post.assign_attributes(post_params.except(:new_technologies))
         @post.save or raise ActiveRecord::Rollback
         join_linked
         true
       end
     end
 
-    # What the body links is joined too. Taking a link out leaves the join to the author.
+    # What the body links is joined too, after creating what the author chose to create. Taking a link out leaves the join to the author.
     # After the save, so only a body of an allowed size is rendered.
     def join_linked
       markdown = PostMarkdown.new(@post.body)
+      if @new_technologies.any? && Technology.create_chosen(markdown.unknown_technology_names, chosen: @new_technologies).any?
+        # Rendered again, now that the new names resolve.
+        markdown = PostMarkdown.new(@post.body)
+      end
       @post.technology_ids |= markdown.technology_ids
       @post.topic_ids |= markdown.topic_ids
     end
 
     def post_params
-      params.expect(post: [ :title, :summary, :body, technology_ids: [], topic_ids: [] ]).tap do |permitted|
+      params.expect(post: [ :title, :summary, :body, technology_ids: [], topic_ids: [], new_technologies: [] ]).tap do |permitted|
         # A repeated id would insert the same join row twice. Compared as numbers: "7" and "07" are one.
         %i[ technology_ids topic_ids ].each do |key|
           permitted[key] = permitted[key].compact_blank.map(&:to_i).uniq if permitted.key?(key)
