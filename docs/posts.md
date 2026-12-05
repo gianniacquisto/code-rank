@@ -82,9 +82,26 @@ The body stays markdown in the database and is rendered on each request: CommonM
 
 The limits exist because there is no render cache: every request pays for the whole render. A new step in the rendering has to stay linear in the size of the body.
 
+## Writing
+
+The post form's body is a plain textarea holding the markdown that is saved. The browser does all typing, deleting, selecting, copying, pasting, dragging and input method work; without JavaScript the textarea is all there is. `app/javascript/post_editor.js` adds two things.
+
+**The `/` menu** opens when `/` is typed at the start of a line (indented is fine), outside a fenced code block. A pasted `/` does not open it. It is a list directly below the textarea. Typing filters it by name, Up and Down move, Enter or Tab or a click picks, and Escape closes it. Picking replaces the typed `/query`, keeping the line's indent:
+
+- Heading 2, Heading 3, Bulleted list, Numbered list and Quote write their marker.
+- Code block, Table, Link and Mermaid diagram write a skeleton with the part to replace selected, or the cursor inside it.
+- Table and Divider add an empty line above when the line above has text, which would otherwise become part of the table or turn into a heading.
+- Image removes the `/query` and opens the [image input](#images).
+
+An entry belongs in the menu only if the markdown it writes [renders](#rendering).
+
+**Tab and Shift+Tab** indent and outdent list item lines, under the item above and back beside the one they are under. On any other line, in code, and with Shift+Tab on an item that is not indented, they move the focus as usual. Escape, then Tab, leaves the textarea from a list line; the textarea's `aria-description` says so.
+
+What the script writes goes in as typing does, so the browser's Undo takes it back. While an input method is composing, keys are left to it.
+
 ## Images
 
-A signed-in user adds an image with the file input on the post form. It uploads at once and writes `![name](/uploads/...)` into the body, at the cursor, or at the end when the body has not been clicked into. The upload stays even if the post is never saved.
+A signed-in user adds an image with the file input on the post form. It uploads at once and writes `![name](/uploads/...)` on its own line into the body, at the cursor (kept while the focus is elsewhere), or at the end when the body has never been focused. The upload stays even if the post is never saved.
 
 ### What is accepted
 

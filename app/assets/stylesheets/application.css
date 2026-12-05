@@ -439,6 +439,46 @@ th a.current.desc::after {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* The / menu under the post body, and the hint about it */
+.slash-menu {
+    max-width: 20em;
+    margin: 4px 0 0;
+    padding: 4px 0;
+    list-style: none;
+    text-align: left;
+    background-color: #ffffff;
+    border: 1px solid #d1d5da;
+    border-radius: 5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.slash-menu li {
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.slash-menu li:hover {
+    background-color: #f2f2f2;
+}
+
+.slash-menu li[aria-selected="true"] {
+    background-color: #282c34;
+    color: #ffffff;
+}
+
+.editor-hint {
+    margin: 8px 0 0;
+    color: #586069;
+    font-size: 0.9em;
+}
+
+/* Without script there is no menu to hint at. */
+@media (scripting: none) {
+    .editor-hint {
+        display: none;
+    }
+}
+
 .post-topics li {
     background-color: #f6f8fa;
 }
