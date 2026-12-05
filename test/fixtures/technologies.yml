@@ -1,11 +1,17 @@
 rails:
   name: rails
-  github_url: https://github.com/rails/rails
+  slug: rails
+  github_repo: rails/rails
+  reviewed: true
 
 django:
   name: django
-  github_url: https://github.com/django/django
+  slug: django
+  github_repo: django/django
+  reviewed: true
 
 react:
   name: react
-  github_url: https://github.com/facebook/react
+  slug: react
+  github_repo: facebook/react
+  reviewed: true

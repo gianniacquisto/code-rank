@@ -200,16 +200,16 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".post-body a[href='https://example.com/docs'][rel='nofollow ugc']", "docs"
     assert_select ".post-author img[src=?]", @author.avatar_url
     assert_select ".post-author a[href='https://github.com/user-one'][rel='nofollow ugc']", "User One"
-    assert_select ".post-technologies a[href='https://github.com/rails/rails'][rel='nofollow ugc']", "rails"
+    assert_select ".post-technologies a[href='/technologies/rails']", "rails"
     assert_select "time[datetime='2026-03-04T00:00:00Z']", "March 4, 2026"
     assert_select ".post-license a[rel~=license][href='https://creativecommons.org/licenses/by/4.0/']", "CC BY 4.0"
-    assert_select "article a:not(.anchor):not([rel~=license])" do |links|
+    assert_select "article a:not(.anchor):not([rel~=license]):not([href^='/'])" do |links|
       assert_equal [ "nofollow ugc" ], links.map { |link| link["rel"] }.uniq
     end
     assert_select "a[href=?]", edit_post_path(published), false
   end
 
-  test "an author without a login or avatar, and a technology without a URL, still render" do
+  test "an author without a login or avatar, and a technology without a repository, still render" do
     @author.update!(username: nil, name: nil, avatar_url: nil)
     published = create_post(published: true, technologies: [ Technology.create!(name: "homegrown") ])
 
@@ -217,7 +217,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".post-author img", false
-    assert_select ".post-technologies li", "homegrown"
+    assert_select ".post-technologies a[href='/technologies/homegrown']", "homegrown"
   end
 
   test "mermaid is loaded only on a post that has a diagram, as a full page load with inline styles allowed" do

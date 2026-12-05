@@ -1,0 +1,17 @@
+<%# +posts+ come from Post.publicly_visible.for_listing. %>
+<% if posts.any? %>
+  <ul class="post-list">
+    <% posts.each do |post| %>
+      <li>
+        <h3><%= link_to post.title, post_path(post) %></h3>
+        <p class="post-list-meta">
+          <%= post.author.display_name %>,
+          <%= date_tag post.published_at %>
+        </p>
+        <%= tag.p(post.summary) if post.summary.present? %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>No posts yet.</p>
+<% end %>

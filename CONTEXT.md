@@ -9,6 +9,7 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 - **Hotwire** (Turbo + Stimulus) via Importmap
 - **Puma** + **Thruster** (Rust HTTP accelerator)
 - **Posts**: markdown rendered with commonmarker, diagrams with a vendored mermaid build, see [docs/posts.md](docs/posts.md)
+- **Technologies**: pages with facts fetched daily from GitHub, see [docs/technologies.md](docs/technologies.md)
 - **Solid Queue / Solid Cache / Solid Cable** (Basecamp's modern Rails backends)
 - **Kamal** for Docker deployment
 
@@ -91,11 +92,13 @@ Defined in `.kamal/secrets` (tracked in git, so references only, never raw value
 
 The id and secret of the production GitHub OAuth app, which sign-in uses, are not in `.kamal/secrets`: they live in `config/credentials.yml.enc`, under `github: { client_id:, client_secret: }`, and `config/master.key` decrypts them.
 
+An optional GitHub API token for the daily fetch of technology facts goes in the same file, under `github: { api_token: }`, see [docs/technologies.md](docs/technologies.md#facts-from-github).
+
 ---
 
 ## Known Issues / Gaps
 - No dedicated job worker server configured (commented out in `deploy.yml`)
-- Recurring Solid Queue job runs every ~hour to clear finished jobs (normal, healthy)
+- Recurring Solid Queue jobs: one every hour clears finished jobs, and `GithubSyncJob` runs daily (normal, healthy)
 - Constant scanner noise: `/wp-admin/install.php` probes from various IPs (normal for any public server)
 
 ---

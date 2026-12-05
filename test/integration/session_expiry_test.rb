@@ -10,7 +10,7 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
   test "a session more than 30 days idle is sent to sign-in and its row is gone" do
     @session.update_column(:updated_at, 31.days.ago)
 
-    get new_technology_path
+    get new_post_path
 
     assert_redirected_to new_session_path
     assert_not Session.exists?(@session.id)
@@ -18,7 +18,7 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
 
   test "after 31 days without a request the visitor has to sign in again" do
     travel 31.days do
-      get new_technology_path
+      get new_post_path
 
       assert_redirected_to new_session_path
     end
@@ -26,7 +26,7 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
 
   test "a session idle for 2 days is refreshed, and so is its cookie" do
     travel 2.days do
-      get new_technology_path
+      get new_post_path
 
       assert_response :success
       assert_in_delta Time.current, @session.reload.updated_at, 1.second
@@ -37,9 +37,9 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
   end
 
   test "a session in use does not expire" do
-    travel(20.days) { get new_technology_path }
+    travel(20.days) { get new_post_path }
     travel 40.days do
-      get new_technology_path
+      get new_post_path
 
       assert_response :success
     end
@@ -49,7 +49,7 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
     written_at = @session.updated_at
 
     travel 1.hour do
-      get new_technology_path
+      get new_post_path
 
       assert_response :success
       assert_equal written_at, @session.reload.updated_at
@@ -59,7 +59,7 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
 
   test "signing in after a form post met an expired session does not return to the form's action" do
     @session.update_column(:updated_at, 31.days.ago)
-    post technology_stars_path(technology_id: technologies(:react).id)
+    post posts_path, params: { post: { title: "Late", body: "b" } }
     assert_redirected_to new_session_path
 
     sign_in_with_github

@@ -1,0 +1,73 @@
+<% content_for :title, "#{@technology.name} - Code Rank" %>
+
+<div class="post technology">
+  <h1><%= @technology.name %></h1>
+  <% unless @technology.reviewed? %>
+    <p><span class="badge">unreviewed</span></p>
+  <% end %>
+
+  <% if @technology.description.present? %>
+    <p class="technology-description"><%= @technology.description %></p>
+  <% elsif @technology.github_description.present? %>
+    <p class="technology-description">
+      <%= @technology.github_description %>
+      <span class="from-github">from GitHub, as of <%= date_tag @technology.github_fetched_at %></span>
+    </p>
+  <% end %>
+
+  <% if @technology.homepage_url %>
+    <%# The scheme is written here, so the link is https whatever the column holds. %>
+    <% homepage = "https://#{@technology.homepage_url.sub(%r{\Ahttps://}i, "")}" %>
+    <p class="technology-homepage">Homepage: <%= link_to homepage, html_escape(homepage), rel: "nofollow ugc" %></p>
+  <% end %>
+
+  <% if @technology.github_repo %>
+    <section class="github-facts">
+      <h2>On GitHub</h2>
+      <p><%= link_to @technology.github_repo, html_escape("https://github.com/#{@technology.github_repo}"), rel: "nofollow ugc" %></p>
+      <% if @technology.github_fetched_at && @technology.github_stars %>
+        <% if @technology.github_archived? %>
+          <p><span class="badge">archived on GitHub</span></p>
+        <% end %>
+        <ul>
+          <li><%= pluralize number_with_delimiter(@technology.github_stars), "star" %></li>
+          <% if @technology.github_pushed_at %>
+            <li>Last active <%= date_tag @technology.github_pushed_at %></li>
+          <% end %>
+          <% if @technology.github_license.present? %>
+            <li>License: <%= @technology.github_license %></li>
+          <% end %>
+          <% if @technology.github_language.present? %>
+            <li>Language: <%= @technology.github_language %></li>
+          <% end %>
+        </ul>
+        <p class="from-github">from GitHub, as of <%= date_tag @technology.github_fetched_at %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @links.any? %>
+    <h2>Related technologies</h2>
+    <ul class="technology-links">
+      <% @links.each do |link| %>
+        <li>
+          <%= link_to_unless link.from == @technology, link.from.name, technology_path(link.from) %>
+          <%= link.verb %>
+          <%= link_to_unless link.to == @technology, link.to.name, technology_path(link.to) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if @topics.any? %>
+    <h2>Topics</h2>
+    <ul class="post-topics technology-topics">
+      <% @topics.each do |topic| %>
+        <li><%= link_to topic.name, topic_path(topic) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h2>Posts</h2>
+  <%= render "posts/list", posts: @posts %>
+</div>

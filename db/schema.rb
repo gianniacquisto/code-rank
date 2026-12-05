@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -89,7 +89,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
     t.string "github_url"
     t.string "name"
     t.datetime "updated_at", null: false
+    t.string "slug"
+    t.boolean "reviewed", default: false, null: false
+    t.text "description"
+    t.string "homepage_url"
+    t.string "github_repo"
+    t.integer "github_stars"
+    t.text "github_description"
+    t.boolean "github_archived"
+    t.datetime "github_pushed_at"
+    t.string "github_license"
+    t.string "github_language"
+    t.string "github_etag"
+    t.datetime "github_fetched_at"
+    t.index "lower(github_repo)", name: "index_technologies_on_lower_github_repo", unique: true
     t.index ["github_url"], name: "index_technologies_on_github_url"
+    t.index ["slug"], name: "index_technologies_on_slug", unique: true
+  end
+
+  create_table "technology_links", force: :cascade do |t|
+    t.integer "from_id", null: false
+    t.integer "to_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_id", "to_id", "kind"], name: "index_technology_links_on_from_id_and_to_id_and_kind", unique: true
+    t.index ["to_id"], name: "index_technology_links_on_to_id"
   end
 
   create_table "topics", force: :cascade do |t|
@@ -141,6 +166,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
   add_foreign_key "sessions", "users"
   add_foreign_key "stars", "technologies"
   add_foreign_key "stars", "users"
+  add_foreign_key "technology_links", "technologies", column: "from_id"
+  add_foreign_key "technology_links", "technologies", column: "to_id"
   add_foreign_key "topics", "topics", column: "parent_id"
   add_foreign_key "uploads", "users"
 end
