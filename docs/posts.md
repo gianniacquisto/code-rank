@@ -75,6 +75,8 @@ The body stays markdown in the database and is rendered on each request: CommonM
 - Only images served by this site are shown, which includes [uploaded ones](#images). An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
+- A code block or table too wide for the page scrolls in its own box, which the keyboard can reach.
+- A task list's checkbox is named, for screen readers, by the item's own text.
 - A body is shown as its source, not as markdown, when rendering it would cost too much:
   - it nests more than 100 levels deep;
   - one of its lines holds more than 200 `|` characters, code blocks included (the renderer's time grows with the square of a table's columns);

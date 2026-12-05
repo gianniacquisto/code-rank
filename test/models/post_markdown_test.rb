@@ -9,6 +9,20 @@ class PostMarkdownTest < ActiveSupport::TestCase
     assert doc.at_css("li input[type=checkbox][checked][disabled]")
   end
 
+  test "a task list's checkbox is named by its item, without what is nested under it" do
+    doc = render_markdown("- [x] Move the **queue**\n  - [ ] Then the cache\n\nProse.\n\n- [ ] Loose item\n\n- [ ] Another\n")
+
+    assert_equal [ "Move the queue", "Then the cache", "Loose item", "Another" ], doc.css("input[type=checkbox]").map { |box| box["aria-label"] }
+  end
+
+  test "code and tables, which may scroll sideways, can be reached with the keyboard" do
+    doc = render_markdown("```\ncode\n```\n\n| a |\n| - |\n| b |\n\n```mermaid\nflowchart LR\n```\n")
+
+    assert doc.at_css("pre[tabindex='0']:not(.mermaid)")
+    assert doc.at_css("div.post-table[tabindex='0'] > table")
+    assert_nil doc.at_css("pre.mermaid")["tabindex"]
+  end
+
   test "every link carries rel nofollow ugc: written, bare, footnote and heading anchors" do
     doc = render_markdown("# Title\n\n[a](https://example.com/a) www.example.com <https://example.com/b> [rel](/posts/x) note[^1]\n\n[^1]: [c](https://example.com/c)\n")
 

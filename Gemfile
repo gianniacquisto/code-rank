@@ -64,6 +64,8 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # Runs axe on pages in the system tests [https://github.com/dequelabs/axe-core-gems]
+  gem "axe-core-capybara"
 
   # Report test coverage, report-only: it never fails a run [https://github.com/simplecov-ruby/simplecov]
   gem "simplecov", require: false

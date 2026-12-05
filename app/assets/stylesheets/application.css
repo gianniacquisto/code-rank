@@ -34,7 +34,7 @@ tr:hover {
 }
 
 a {
-    color: #007bff;
+    color: #0366d6;
     text-decoration: none;
 }
 
@@ -112,62 +112,6 @@ th a.current.desc::after {
     text-align: right;
     /* Center the inline-block sort-dropdown */
     margin-bottom: 20px;
-}
-
-/* Sorting Dropdown */
-.sort-dropdown {
-    display: inline-block;
-    /* Make it inline-block to be centered by text-align on parent */
-    padding: 10px;
-    background-color: #f9f9f9;
-    border: 1px solid #e1e4e8;
-    border-radius: 6px;
-}
-
-/* Voting Buttons */
-.voting-buttons {
-    display: inline-flex;
-    flex-direction: column;
-    margin-right: 10px;
-}
-
-.vote-up,
-.vote-down {
-    background: none;
-    border: 1px solid #d1d5da;
-    border-radius: 4px;
-    padding: 4px 8px;
-    margin: 2px 0;
-    cursor: pointer;
-    font-size: 1em;
-}
-
-.vote-up:hover,
-.vote-down:hover {
-    background-color: #f5f5f5;
-}
-
-.vote-up:active,
-.vote-down:active {
-    background-color: #e9ecef;
-}
-
-.sort-dropdown select {
-    padding: 8px 12px;
-    border: 1px solid #d1d5da;
-    border-radius: 6px;
-    background-color: #fff;
-    font-size: 1em;
-    cursor: pointer;
-    margin-left: 10px;
-    margin-bottom: 10px;
-    /* Add space between the two dropdowns */
-}
-
-.sort-dropdown select:focus {
-    outline: none;
-    border-color: #0366d6;
-    box-shadow: 0 0 0 2px rgba(3, 102, 214, 0.2);
 }
 
 /* Modern Nav Bar Styling */
@@ -280,39 +224,27 @@ th a.current.desc::after {
 .form-input {
     width: 100%;
     padding: 12px;
-    border: 1px solid #d1d5da;
+    border: 1px solid #767676;
     border-radius: 5px;
     font-size: 1em;
     box-sizing: border-box;
     /* Include padding and border in the element's total width and height */
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: border-color 0.3s ease;
 }
 
 .form-input:focus {
-    outline: none;
-    border-color: #61dafb;
-    box-shadow: 0 0 0 3px rgba(97, 218, 251, 0.3);
+    border-color: #0366d6;
+    outline: 2px solid #0366d6;
+    outline-offset: 1px;
 }
 
 .form-links {
     margin-top: 25px;
 }
 
-.form-link {
-    color: #007bff;
-    text-decoration: none;
-    margin: 0 10px;
-    transition: color 0.3s ease;
-}
-
-.form-link:hover {
-    color: #0366d6;
-    text-decoration: underline;
-}
-
 .error-messages {
     background-color: #ffebee;
-    color: #d32f2f;
+    color: #c62828;
     border: 1px solid #ef9a9a;
     border-radius: 5px;
     padding: 15px;
@@ -328,34 +260,6 @@ th a.current.desc::after {
 
 .error-messages li {
     margin-bottom: 5px;
-}
-
-/* Voting Buttons (legacy — kept for reference) */
-.voting-buttons {
-    display: inline-flex;
-    flex-direction: column;
-    margin-right: 10px;
-}
-
-.vote-up,
-.vote-down {
-    background: none;
-    border: 1px solid #d1d5da;
-    border-radius: 4px;
-    padding: 4px 8px;
-    margin: 2px 0;
-    cursor: pointer;
-    font-size: 1em;
-}
-
-.vote-up:hover,
-.vote-down:hover {
-    background-color: #f5f5f5;
-}
-
-.vote-up:active,
-.vote-down:active {
-    background-color: #e9ecef;
 }
 
 /* Posts */
@@ -423,6 +327,11 @@ th a.current.desc::after {
     padding: 12px;
     background-color: #f6f8fa;
     border-radius: 6px;
+}
+
+/* A wide table scrolls by itself on a narrow screen. */
+.post-table {
+    overflow-x: auto;
 }
 
 .post-body pre.mermaid {
@@ -542,6 +451,14 @@ th a.current.desc::after {
 .post-count {
     margin-left: 8px;
     color: #586069;
+}
+
+/* A link beside grey text cannot be told from it by colour alone. */
+.topic-parent a,
+.post-license a,
+.license-agreement a,
+.site-footer a {
+    text-decoration: underline;
 }
 
 /* Footer */
