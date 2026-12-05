@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_230000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -103,6 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_220000) do
     t.string "github_etag"
     t.datetime "github_fetched_at"
     t.index "lower(github_repo)", name: "index_technologies_on_lower_github_repo", unique: true
+    t.index "lower(name)", name: "index_technologies_on_lower_name", unique: true
     t.index ["github_url"], name: "index_technologies_on_github_url"
     t.index ["slug"], name: "index_technologies_on_slug", unique: true
   end

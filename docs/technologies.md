@@ -6,7 +6,7 @@ What a technology is on the site and where its facts come from. Why it is shaped
 
 | Column | What it holds | Written by |
 | --- | --- | --- |
-| `name` | required, and unique whatever its case (a validation only, see below) | people |
+| `name` | required, and unique whatever its case (a validation, and an index on `lower(name)`, see below) | people |
 | `slug` | the identity, and the address `/technologies/:slug`. Taken from the first name and kept when it is renamed, numbered from `-2` when taken, `technology-<id>` when the name gives nothing | the app, once |
 | `reviewed` | an admin stands behind it. Without it the pages say "unreviewed" | admins |
 | `description` | the local description | admins |
@@ -14,11 +14,24 @@ What a technology is on the site and where its facts come from. Why it is shaped
 | `github_repo` | optional `owner/repo`, unique whatever its case. The GitHub URL is derived from it | admins |
 | `github_stars`, `github_description`, `github_archived`, `github_pushed_at`, `github_license`, `github_language`, `github_etag`, `github_fetched_at` | what GitHub said, and when | `GithubSyncJob` only |
 
-Nothing in the app creates or edits a technology yet: new ones will arrive through the post editor and the admin pages. Until then they come from `db/seeds.rb` (new databases) or the Rails console, and the same goes for the links below.
+New technologies come from [the post editor](#new-from-the-post-editor), `db/seeds.rb` (new databases) or the Rails console. Nothing in the app edits one yet, and the links below come from the seeds and the console only.
 
 When `github_repo` changes, the fetched columns are cleared, so one repository's facts never show under another.
 
-**Rows from before slugs.** The migration that added these columns marked every existing technology reviewed, gave it a slug (oldest first, so the oldest keeps the unnumbered one) and converted `github_url` into `github_repo`. A URL that does not name exactly one repository, or one an older row already holds, left `github_repo` empty. Duplicate names were left as they are, so the database has no unique index on `name` yet: such a row fails validation when its name is saved again. The old `github_url` column and the `stars` table are still in the database and unused; dropping them is a later ticket. Because the `stars` table keeps its foreign keys, a user or technology that still has rows there cannot be deleted until those rows are.
+**Rows from before slugs.** The migration that added these columns marked every existing technology reviewed, gave it a slug (oldest first, so the oldest keeps the unnumbered one) and converted `github_url` into `github_repo`. A URL that does not name exactly one repository, or one an older row already holds, left `github_repo` empty. Duplicate names were left as they are: such a row fails validation when its name is saved again. The old `github_url` column and the `stars` table are still in the database and unused; dropping them is a later ticket. Because the `stars` table keeps its foreign keys, a user or technology that still has rows there cannot be deleted until those rows are.
+
+**Unique names.** `index_technologies_on_lower_name` holds one row per name whatever its case (SQLite folds Latin letters only). Its migration runs when production boots, so where two rows already share a name it keeps both, creates no index and logs a line starting `SKIPPED index_technologies_on_lower_name` with the names. The migration counts as run, so after renaming or merging such rows a new migration has to add the index. A database loaded from `db/schema.rb` always has it.
+
+## New from the post editor
+
+When what is typed after `[[` matches no technology, the [menu](posts.md#writing) also offers `Create "<name>" (unreviewed)`. Picking it writes `[[technology:<name>]]` and adds the name to the form as a hidden `post[new_technologies][]` field. Nothing exists yet. Saving the post creates, with `reviewed` off and no repository, those names that were picked and that the body still links:
+
+- A link that was only typed creates nothing, and neither does a picked name whose link was deleted or sits in code.
+- A name that already resolves to a technology, in any case, links that one.
+- At most 3 are created per save, the first 3 in body order, and none with a name over 60 characters. The rest stay plain text, and the choice is not kept after a save: pick Create again.
+- A post that does not save creates nothing, and neither does a preview, which shows such a link as plain text. A form that comes back with errors keeps the choices.
+
+The created technology is joined to the post like any [linked one](posts.md#links-to-technologies-and-topics), and stays when the link or the post goes.
 
 ## Links between technologies
 
@@ -26,9 +39,9 @@ When `github_repo` changes, the fetched columns are cleared, so one repository's
 
 ## Pages
 
-Both are open to everyone.
+Both are open to everyone. Only the list leaves anything out: a technology it does not show still has its page, is in the sitemap, the [export](export.md) and the post form's list, and is offered by the `[[` menu.
 
-- `/technologies` lists every technology with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
+- `/technologies` lists every reviewed technology, and an unreviewed one once a publicly visible post links it, each with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
 - `/technologies/:slug` shows the description, or GitHub's labelled "from GitHub, as of <date>" when there is no local one; the homepage; for a technology with a repository, the link and, once fetched, the stars, an "archived on GitHub" badge, the last push, the license and the language with their date; the linked technologies; the topics of the posts that link it; and those posts, newest first publish first.
 
 Posts and the counts and topics taken from them follow the [publicly visible](posts.md#status-and-who-sees-and-does-what) rule.

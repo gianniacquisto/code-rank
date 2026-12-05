@@ -5,6 +5,9 @@ class Technology < ApplicationRecord
 
   # Written only by GithubSyncJob. Here they are only cleared, when the repository changes.
   FETCHED_COLUMNS = %w[github_stars github_description github_archived github_pushed_at github_license github_language github_etag github_fetched_at].freeze
+  # What saving one post may create, see docs/technologies.md.
+  NEW_PER_SAVE = 3
+  NEW_NAME_LIMIT = 60
   # owner/repository, where neither part is a path step.
   GITHUB_REPO = %r{\A(?!\.\.?/)[\w.-]+/(?!\.\.?\z)[\w.-]+\z}
 
@@ -32,6 +35,14 @@ class Technology < ApplicationRecord
   before_update -> { FETCHED_COLUMNS.each { |column| self[column] = nil } }, if: :github_repo_changed?
   after_commit -> { GithubSyncJob.perform_later(self) }, on: %i[ create update ],
     if: -> { saved_change_to_github_repo? && github_repo }
+
+  # Creates, unreviewed, those of +linked+ (names a post links that no technology has)
+  # that are among +chosen+, whatever their case.
+  def self.create_chosen(linked, chosen:)
+    chosen = chosen.map { |name| name.to_s.strip.downcase }.to_set
+    names = linked.select { |name| name.length <= NEW_NAME_LIMIT && chosen.include?(name.downcase) }
+    names.first(NEW_PER_SAVE).map { |name| create!(name: name) }
+  end
 
   # How many publicly visible posts link each technology, by id. None means no entry.
   def self.public_post_counts

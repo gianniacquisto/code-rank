@@ -29,6 +29,8 @@ const THEMATIC_BREAK = /^ *([-*_])( *\1){2,} *$/
 // links says it is the [[ menu. head is the text up to the / or [[ and tail the text
 // behind it, both as they were when it opened.
 let menu = null
+// The longest name a save creates a technology for, see docs/technologies.md.
+const NEW_NAME_LIMIT = 60
 // Set by Escape, so that the next Tab leaves the textarea.
 let leaving = false
 // By the text a Tab started from: the lines it rewrote, and where the cursor was.
@@ -130,7 +132,7 @@ function update() {
   menu.query = query
   if (menu.links) {
     // Until the answer comes, only what still fits stays.
-    show(menu.matches.filter(({ name }) => name.toLowerCase().startsWith(query.toLowerCase())))
+    show(menu.matches.filter(({ name, create }) => !create && name.toLowerCase().startsWith(query.toLowerCase())))
     fetchTargets(menu, query)
   } else {
     show(ENTRIES.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase())))
@@ -151,20 +153,29 @@ async function fetchTargets(asked, query) {
   const address = `${asked.textarea.dataset.linkTargets}?${new URLSearchParams({ q: query })}`
   const targets = await fetch(address, { headers: { Accept: "application/json" } })
     .then(response => response.json())
-    .catch(() => [])
-  if (menu === asked && menu.query === query) show(targets)
+    .catch(() => null)
+  if (menu === asked && menu.query === query) show(targets ? [ ...targets, ...creation(targets, query) ] : [])
+}
+
+// The offer to create a technology, where no technology matches the query. A query that
+// starts as a link does, such as topic:Web, is not a name.
+function creation(targets, query) {
+  const name = query.trim()
+  if (!name || [ ...name ].length > NEW_NAME_LIMIT || /^(technology|topic):/i.test(name)) return []
+  if (targets.some(({ type }) => type === "technology")) return []
+  return [ { type: "technology", name, create: true } ]
 }
 
 function render() {
   const { textarea, list, matches, active } = menu
-  list.replaceChildren(...matches.map(({ name, type }, index) => {
+  list.replaceChildren(...matches.map(({ name, type, create }, index) => {
     const option = document.createElement("li")
     option.id = `${list.id}_${index}`
     option.setAttribute("role", "option")
     option.setAttribute("aria-selected", index === active)
     option.dataset.index = index
-    option.textContent = name
-    if (type) {
+    option.textContent = create ? `Create "${name}" (unreviewed)` : name
+    if (type && !create) {
       const kind = document.createElement("span")
       kind.className = "slash-menu-kind"
       kind.textContent = type
@@ -189,8 +200,18 @@ function move(step) {
   render()
 }
 
+// The save creates only what it is told was picked here and is still linked.
+function rememberNew(form, name) {
+  const field = document.createElement("input")
+  field.type = "hidden"
+  field.name = "post[new_technologies][]"
+  field.value = name
+  form.append(field)
+}
+
 // Writes the link after the [[, which stays, over what was typed since.
-function pickTarget(textarea, from, tail, { type, name }) {
+function pickTarget(textarea, from, tail, { type, name, create }) {
+  if (create) rememberNew(textarea.form, name)
   // Closing brackets already behind it are not doubled.
   const closed = tail.startsWith("]]")
   replaceRange(textarea, from, textarea.selectionStart, `${type}:${name}${closed ? "" : "]]"}`)

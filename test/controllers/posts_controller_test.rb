@@ -47,6 +47,75 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes created.reload.technologies, technologies(:django)
   end
 
+  test "a technology chosen in the menu is created unreviewed on save and joined" do
+    login_as @author
+    body = "Running on [[technology:Postgres 17]], again [[technology:postgres 17]]."
+
+    assert_difference "Technology.count", 1 do
+      post posts_path, params: { post: { title: "New", body: body, new_technologies: [ "Postgres 17" ] } }
+    end
+
+    created = Technology.find_by!(name: "Postgres 17")
+    assert_not created.reviewed?
+    assert_equal [ created ], Post.sole.technologies.to_a
+
+    get technologies_path
+    assert_select "#technologies h3 a", { text: "Postgres 17", count: 0 }, "a draft's technology is not listed"
+
+    assert_no_difference "Technology.count" do
+      patch post_path("new"), params: { post: { body: body, new_technologies: [ "Postgres 17" ] } }
+    end
+  end
+
+  test "a link deleted before saving, and a link only typed, create nothing" do
+    login_as @author
+
+    assert_no_difference "Technology.count" do
+      post posts_path, params: { post: { title: "Gone", body: "Nothing, `[[technology:Coded]]`.", new_technologies: [ "Deleted", "Coded" ] } }
+      post posts_path, params: { post: { title: "Typed", body: "[[technology:Typed]] [[topic:Chosen]]", new_technologies: [ "Chosen" ] } }
+    end
+    assert_equal 2, Post.count
+  end
+
+  test "one save creates three technologies at most, of 60 characters at most" do
+    login_as @author
+    long = "x" * 61
+    names = [ long, "y" * 60, "two", "three", "four" ]
+
+    assert_difference "Technology.count", 3 do
+      post posts_path, params: { post: { title: "Many", body: names.map { "[[technology:#{_1}]]" }.join(" "), new_technologies: names } }
+    end
+    assert_equal [ "y" * 60, "two", "three" ], Technology.order(:id).last(3).map(&:name)
+  end
+
+  test "a chosen name another technology has in another case links the existing one" do
+    login_as @author
+
+    assert_no_difference "Technology.count" do
+      post posts_path, params: { post: { title: "Case", body: "[[technology:RAILS]]", new_technologies: [ "RAILS" ] } }
+    end
+    assert_equal [ technologies(:rails) ], Post.sole.technologies.to_a
+  end
+
+  test "a post that does not save creates nothing, and the form keeps the choice" do
+    login_as @author
+
+    assert_no_difference "Technology.count" do
+      post posts_path, params: { post: { title: "", body: "[[technology:Kept]]", new_technologies: [ "Kept" ] } }
+    end
+    assert_response :unprocessable_entity
+    assert_select "input[type=hidden][name='post[new_technologies][]'][value=?]", "Kept"
+  end
+
+  test "a preview creates nothing" do
+    login_as @author
+
+    assert_no_difference "Technology.count" do
+      post preview_posts_path, params: { post: { body: "[[technology:Later]]", new_technologies: [ "Later" ] } }
+    end
+    assert_response :success
+  end
+
   test "a preview shows the post page for what was typed and saves nothing" do
     login_as @author
     get new_post_path

@@ -7,7 +7,9 @@ class TechnologiesController < ApplicationController
   def index
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : "name"
     @post_counts = Technology.public_post_counts
-    @technologies = sorted(Technology.all.sort_by { |technology| [ technology.name.to_s.downcase, technology.id ] })
+    # Anyone signed in can create one, so unreviewed it is listed only with a public post.
+    listed = Technology.all.select { |technology| technology.reviewed? || @post_counts.key?(technology.id) }
+    @technologies = sorted(listed.sort_by { |technology| [ technology.name.to_s.downcase, technology.id ] })
   end
 
   def show

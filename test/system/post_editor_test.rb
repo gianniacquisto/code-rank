@@ -260,6 +260,33 @@ class PostEditorSystemTest < ApplicationSystemTestCase
     assert_no_selector "[role=listbox]"
   end
 
+  test "an author creates a technology from the [[ menu when no technology matches" do
+    type "Running on [[Postgres 17"
+    assert_selector "[role=listbox] [role=option]", count: 1, text: 'Create "Postgres 17" (unreviewed)'
+    take_screenshot
+    type :enter, "."
+    assert_field "Body", with: "Running on [[technology:Postgres 17]]."
+    assert_selector "input[name='post[new_technologies][]'][value='Postgres 17']", visible: :hidden
+
+    # A name that is already there is offered as it is, and a typed prefix of another kind is not a name.
+    type " [[rai"
+    assert_selector "[role=option]", text: "rails"
+    assert_no_selector "[role=option]", text: "Create"
+    type :escape, " [[topic:Nope"
+    assert_no_selector "[role=listbox]"
+
+    click_button "Save draft"
+
+    assert_selector ".post-status", text: "Draft"
+    assert_not Technology.find_by!(name: "Postgres 17").reviewed?
+    assert_selector ".post-body a.wikilink", text: "Postgres 17"
+    take_screenshot
+
+    visit technologies_path
+    assert_selector "h1", text: "Technologies"
+    assert_no_text "Postgres 17"
+  end
+
   test "keys are left to an input method while it composes" do
     type "/quo"
     assert_selector "[role=option]", count: 1

@@ -96,7 +96,7 @@ The limits exist because there is no render cache: every request pays for the wh
 
 ## Preview
 
-The Preview button on the post form opens, in a new tab, the post page for what the form holds, with the joins a save would add and the same [diagram policy](#diagrams-and-the-content-security-policy). Nothing is saved. It is `POST /posts/preview` (`PATCH` from the edit form), for signed-in users; a title, summary or body over its limit is answered with the reason instead. `preview` is therefore never a post's slug. The form carries the token that is good for any address, because the button sends it to another one than its own.
+The Preview button on the post form opens, in a new tab, the post page for what the form holds, with the joins a save would add (a technology [to be created](technologies.md#new-from-the-post-editor) is not one yet) and the same [diagram policy](#diagrams-and-the-content-security-policy). Nothing is saved. It is `POST /posts/preview` (`PATCH` from the edit form), for signed-in users; a title, summary or body over its limit is answered with the reason instead. `preview` is therefore never a post's slug. The form carries the token that is good for any address, because the button sends it to another one than its own.
 
 ## Writing
 
@@ -111,7 +111,7 @@ The post form's body is a plain textarea holding the markdown that is saved. The
 
 An entry belongs in the menu only if the markdown it writes [renders](#rendering).
 
-**The `[[` menu** opens when the second `[` is typed, anywhere outside a fenced code block. It is the same list below the textarea with the same keys, showing up to 10 technologies and topics whose name starts with what is typed after the `[[`, in name order, each marked with its kind (`GET /link_targets?q=`, signed in only). Moving the cursor away, changing the text around it or typing a bracket closes it. Picking keeps the `[[` and writes `technology:Name]]` or `topic:Name]]` over what was typed after it, never over text that was already there; a `]]` already behind the cursor is not doubled. Names with a bracket are not offered, and `LIKE` folds the case of Latin letters only.
+**The `[[` menu** opens when the second `[` is typed, anywhere outside a fenced code block. It is the same list below the textarea with the same keys, showing up to 10 technologies and topics whose name starts with what is typed after the `[[`, in name order, each marked with its kind (`GET /link_targets?q=`, signed in only). Moving the cursor away, changing the text around it or typing a bracket closes it. Picking keeps the `[[` and writes `technology:Name]]` or `topic:Name]]` over what was typed after it, never over text that was already there; a `]]` already behind the cursor is not doubled. Names with a bracket are not offered, and `LIKE` folds the case of Latin letters only. When the answer holds no technology, a last entry offers to [create one](technologies.md#new-from-the-post-editor) under the typed name (trimmed, at most 60 characters, not starting `technology:` or `topic:`).
 
 **Tab and Shift+Tab** indent and outdent list item lines, under the item above and back beside the one they are under. On any other line, in code, and with Shift+Tab on an item that is not indented, they move the focus as usual. Escape, then Tab, leaves the textarea from a list line; the textarea's `aria-description` says so.
 
