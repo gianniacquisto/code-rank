@@ -1,6 +1,7 @@
 # A technology with its sources as a list (ADR 0003), see docs/export.md.
 class TechnologySerializer
-  def self.call(technology, urls:)
+  # +listed_ids+ holds those of the technology's link targets that may be named.
+  def self.call(technology, urls:, listed_ids:)
     {
       slug: technology.to_param,
       url: urls.technology_url(technology),
@@ -9,7 +10,7 @@ class TechnologySerializer
       description: technology.description,
       homepage_url: technology.homepage_url,
       sources: sources(technology),
-      links: technology.links.map { |link| { kind: link.kind, to: link.to.to_param } }.sort_by { |link| link.values_at(:to, :kind) },
+      links: technology.links.select { |link| listed_ids.include?(link.to_id) }.map { |link| { kind: link.kind, to: link.to.to_param } }.sort_by { |link| link.values_at(:to, :kind) },
       created_at: technology.created_at.utc.iso8601(6),
       updated_at: technology.updated_at.utc.iso8601(6)
     }

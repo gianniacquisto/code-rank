@@ -1,4 +1,9 @@
 <% content_for :title, "#{@technology.name} - Code Rank" %>
+<% unless @technology.reviewed? %>
+  <% content_for :head do %>
+    <meta name="robots" content="noindex">
+  <% end %>
+<% end %>
 
 <div class="post technology">
   <h1><%= @technology.name %></h1>

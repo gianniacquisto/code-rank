@@ -13,7 +13,7 @@ class LinkTargetsControllerTest < ActionDispatch::IntegrationTest
 
   test "answers technologies and topics whose name starts with the query, in name order" do
     login_as_member
-    Technology.create!(name: "Webpack")
+    Technology.create!(name: "Webpack", reviewed: true)
 
     get link_targets_path(q: "WEB")
 
@@ -24,8 +24,8 @@ class LinkTargetsControllerTest < ActionDispatch::IntegrationTest
 
   test "answers ten at most, takes wildcards as text and leaves out names a link cannot hold" do
     login_as_member
-    12.times { |number| Technology.create!(name: "lib #{number.to_s.rjust(2, "0")}") }
-    Technology.create!(name: "a[1]")
+    12.times { |number| Technology.create!(name: "lib #{number.to_s.rjust(2, "0")}", reviewed: true) }
+    Technology.create!(name: "a[1]", reviewed: true)
 
     get link_targets_path(q: "lib")
     assert_equal (0..9).map { |number| "lib 0#{number}" }, response.parsed_body.pluck("name")

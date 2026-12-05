@@ -31,6 +31,25 @@ class TechnologiesSystemTest < ApplicationSystemTestCase
     take_screenshot
   end
 
+  test "a draft's new technology shows to its author and not to a visitor" do
+    drafted = Technology.create!(name: "Quuxdb")
+    users(:one).posts.create!(title: "Draft", body: "b", technologies: [ drafted ])
+
+    visit technology_path(drafted)
+    assert_no_selector "h1", text: "Quuxdb"
+
+    mock_github(uid: users(:one).identities.find_by!(provider: "github").uid, username: users(:one).username)
+    visit root_path
+    within("nav") { click_button "Sign in with GitHub" }
+    assert_button "Sign out"
+
+    visit technology_path(drafted)
+    assert_selector "h1", text: "Quuxdb"
+    assert_selector ".badge", text: "unreviewed"
+    assert_selector "meta[name='robots'][content='noindex']", visible: false
+    take_screenshot
+  end
+
   test "a technology without a repository has no GitHub block" do
     visit technology_path(@homegrown)
 

@@ -96,7 +96,7 @@ No input. Output: `topics`, the root topics in name order, each a topic with its
 
 | Input | Type | Meaning |
 | --- | --- | --- |
-| `name` | string, required | a technology's slug. A name is tried in slug form, so `Rails` finds `rails` |
+| `name` | string, required | a technology's slug. A name is tried in slug form, so `Rails` finds `rails`. One that is not [listed](technologies.md#who-sees-a-technology) is not found |
 
 Output, in the shape the [export](export.md#technologies) gives a technology ([ADR 0003](adr/0003-technology-data-sourcing.md)):
 
@@ -108,7 +108,7 @@ Output, in the shape the [export](export.md#technologies) gives a technology ([A
 | `description` | string or null | the local description |
 | `homepage_url` | string or null | |
 | `sources` | array | where it is hosted: empty without a repository, as for technologies not on GitHub |
-| `links` | array of `{kind, to}` | outbound only: this technology `based_on` or `extends` the one whose slug is `to` |
+| `links` | array of `{kind, to}` | outbound only: this technology `based_on` or `extends` the one whose slug is `to`. Links to a technology that is not [listed](technologies.md#who-sees-a-technology) are left out |
 | `post_count` | integer | the publicly visible posts that link it |
 | `posts` | array of post results | the newest 25 of them |
 

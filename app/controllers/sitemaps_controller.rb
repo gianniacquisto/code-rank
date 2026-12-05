@@ -12,7 +12,7 @@ class SitemapsController < ApplicationController
     Topic.order(:id).pluck(:slug).each do |slug|
       @entries << { loc: topic_url(slug), changefreq: "weekly", priority: "0.6" }
     end
-    Technology.order(:id).pluck(:id, :slug, :updated_at).each do |id, slug, updated_at|
+    Technology.listed.order(:id).pluck(:id, :slug, :updated_at).each do |id, slug, updated_at|
       @entries << { loc: technology_url(Technology.param_for(id, slug)), lastmod: updated_at.utc.iso8601, changefreq: "weekly", priority: "0.8" }
     end
     Post.publicly_visible.order(:id).pluck(:slug, :updated_at).each do |slug, updated_at|

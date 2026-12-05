@@ -36,12 +36,20 @@ class Export
       schema_version: SCHEMA_VERSION,
       authors: authors.map { |author| AuthorSerializer.call(author) },
       posts: posts_with_authors(posts, authors).map { |post| PostSerializer.call(post, urls: @urls) },
-      technologies: Technology.includes(links: :to).order(:id).map { |technology| TechnologySerializer.call(technology, urls: @urls) },
+      technologies: technologies.map { |technology| TechnologySerializer.call(technology, urls: @urls, listed_ids: listed_ids) },
       topics: Topic.includes(:parent).in_tree_order.map { |topic| TopicSerializer.call(topic, urls: @urls) }
     }
   end
 
   private
+    def technologies
+      @technologies ||= Technology.listed.includes(links: :to).order(:id).to_a
+    end
+
+    def listed_ids
+      @listed_ids ||= technologies.map(&:id).to_set
+    end
+
     # The attribution names the author, who is already loaded.
     def posts_with_authors(posts, authors)
       by_id = authors.index_by(&:id)

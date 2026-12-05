@@ -166,7 +166,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
   end
 
   test "get_technology takes a name too, and has no sources for one that is not on GitHub" do
-    Technology.create!(name: "Event Sourcing DB")
+    Technology.create!(name: "Event Sourcing DB", reviewed: true)
 
     answer = call_tool("get_technology", name: "Event Sourcing DB")
 

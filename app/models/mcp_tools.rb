@@ -92,7 +92,9 @@ class McpTools
       technology = find_technology(name)
       posts = technology.public_posts
 
-      TechnologySerializer.call(technology, urls: @urls)
+      listed_ids = Technology.listed.where(id: technology.links.map(&:to_id)).ids.to_set
+
+      TechnologySerializer.call(technology, urls: @urls, listed_ids: listed_ids)
         .slice(:slug, :url, :name, :reviewed, :description, :homepage_url, :sources, :links)
         .merge(post_count: posts.count, posts: results(posts.order(published_at: :desc, id: :desc).limit(TECHNOLOGY_POSTS)))
     end
@@ -114,8 +116,9 @@ class McpTools
       technology_at(name) || technology_at(name.parameterize) or raise NotFound, "Technology not found."
     end
 
+    # One that is not listed reads as one that never was.
     def technology_at(param)
-      Technology.find_by_param!(param)
+      Technology.listed.find_by_param!(param)
     rescue ActiveRecord::RecordNotFound
       nil
     end

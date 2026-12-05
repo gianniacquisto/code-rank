@@ -56,6 +56,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
 
   test "badges what is unreviewed and what is archived" do
     @rails.update_columns(reviewed: false, github_archived: true, github_stars: 2, github_fetched_at: Time.current)
+    create_post("Public")
 
     get technology_path(@rails)
 
@@ -72,7 +73,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "without a repository there is no GitHub block and no star count" do
-    homegrown = Technology.create!(name: "Homegrown")
+    homegrown = Technology.create!(name: "Homegrown", reviewed: true)
 
     get technology_path(homegrown)
 

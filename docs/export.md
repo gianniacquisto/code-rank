@@ -12,7 +12,8 @@ Each post is licensed as its `license` says, today CC BY 4.0. A copy credits it 
 
 - **Posts:** the [publicly visible](posts.md#status-and-who-sees-and-does-what) ones only. Drafts, removed posts and the posts of suspended users are left out.
 - **Authors:** only those with at least one post in the export.
-- **Technologies and topics:** all of them, reviewed or not, whether or not a post names them.
+- **Technologies:** the [listed](technologies.md#who-sees-a-technology) ones: every reviewed technology, whether or not a post names it, and an unreviewed one that a publicly visible post links.
+- **Topics:** all of them, reviewed or not, whether or not a post names them.
 
 Nothing else about a user is in it: no email address, avatar, role, suspension, time of accepting the license or sessions. Moderation records are not in it either. A post's body is the author's own markdown, as written, so it holds whatever the author put there.
 
@@ -69,7 +70,7 @@ An author who has signed in with more than one GitHub account is listed with the
 | `description` | string or null | the local description |
 | `homepage_url` | string or null | |
 | `sources` | array | where it is hosted, empty without a repository |
-| `links` | array of `{kind, to}` | outbound only: this technology `based_on` or `extends` the one whose slug is `to` |
+| `links` | array of `{kind, to}` | outbound only: this technology `based_on` or `extends` the one whose slug is `to`. A link to a technology that is not in the export is left out |
 | `created_at`, `updated_at` | string | |
 
 A source has `kind` (today only `"github"`), `id` (`owner/repo`) and `url`, then what GitHub said: `stars` (integer), `description`, `archived` (boolean), `pushed_at`, `license`, `language` and `fetched_at`, the time those facts date from. All seven are null until the first fetch, and any of them may be null after it. A later registry is another element of `sources`, so look a source up by its `kind`.
