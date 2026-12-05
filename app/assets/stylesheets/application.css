@@ -494,6 +494,16 @@ th a.current.desc::after {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Admin */
+.admin {
+    max-width: 960px;
+}
+
+/* A wide table scrolls by itself on a narrow screen. */
+.admin-table {
+    overflow-x: auto;
+}
+
 .post-license {
     border-top: 1px solid #e1e4e8;
     padding-top: 12px;

@@ -9,6 +9,17 @@ Rails.application.routes.draw do
     resource :publication, only: %i[ new create ]
   end
 
+  # Admins only, see Admin::BaseController.
+  namespace :admin do
+    root "dashboard#show"
+    resources :posts, only: [], param: :slug do
+      resource :removal, only: %i[ show create destroy ]
+    end
+    resources :users, only: [] do
+      resource :suspension, only: %i[ show create destroy ]
+    end
+  end
+
   resources :technologies do
     resources :stars, only: [ :create ]
     delete "stars/unstar", to: "stars#destroy", as: :unstar_star

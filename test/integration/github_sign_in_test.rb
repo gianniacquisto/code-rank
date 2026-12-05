@@ -1,6 +1,22 @@
 require "test_helper"
 
 class GithubSignInTest < ActionDispatch::IntegrationTest
+  test "a suspended user cannot sign in, by their identity or by their email" do
+    user = users(:one)
+    user.update!(suspended_at: Time.current)
+
+    mock_github(uid: "1001")
+    assert_no_difference([ "Session.count", "User.count" ]) { sign_in_with_github }
+    assert_redirected_to new_session_path
+    assert_equal "This account is suspended.", flash[:alert]
+    get new_post_path
+    assert_redirected_to new_session_path
+
+    mock_github(uid: "5555", emails: [ { email: user.email_address, primary: true, verified: true } ])
+    assert_no_difference([ "Session.count", "User.count" ]) { sign_in_with_github }
+    assert_equal "This account is suspended.", flash[:alert]
+  end
+
   test "a new GitHub user gets one account and one identity, as a member, and is signed in" do
     mock_github(uid: 42, emails: [ { email: "Octo@Example.com", primary: true, verified: true } ])
 

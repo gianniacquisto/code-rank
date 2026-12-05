@@ -7,8 +7,15 @@ class SessionsController < ApplicationController
 
   # The GitHub callback. OmniAuth has verified it before the request gets here.
   def create
-    start_new_session_for User.from_omniauth(request.env["omniauth.auth"])
-    redirect_to after_authentication_url
+    user = User.from_omniauth(request.env["omniauth.auth"])
+    # Locked, so that a suspension cannot land between the check and the new session.
+    user.with_lock { start_new_session_for(user) unless user.suspended? }
+
+    if user.suspended?
+      redirect_to new_session_path, alert: "This account is suspended."
+    else
+      redirect_to after_authentication_url
+    end
   end
 
   def failure

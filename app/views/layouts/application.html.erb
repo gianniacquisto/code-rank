@@ -33,6 +33,9 @@
         <li><%= link_to "Home", root_path, class: "nav-link" %></li>
         <% if authenticated? %>
           <li><%= link_to "Write a post", new_post_path, class: "nav-link" %></li>
+          <% if Current.user.admin? %>
+            <li><%= link_to "Admin", admin_root_path, class: "nav-link" %></li>
+          <% end %>
         <% end %>
         <li><%= link_to "Add new technology", new_technology_path, class: "nav-link" %></li>
       </ul>

@@ -1,0 +1,45 @@
+<% content_for :title, "Admin - Code Rank" %>
+
+<div class="post admin">
+  <h1>Admin</h1>
+
+  <section id="recent-posts">
+    <h2>Recent posts</h2>
+    <% if @posts.any? %>
+      <div class="admin-table">
+        <table>
+          <thead>
+            <tr><th>Post</th><th>Author</th><th>Published</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <% @posts.each do |post| %>
+              <tr>
+                <td><%= link_to post.title, post_path(post) %></td>
+                <td><%= link_to post.author.display_name, admin_user_suspension_path(post.author) %></td>
+                <td><%= l(post.published_at.to_date, format: "%B %-d, %Y") if post.published_at %></td>
+                <td><%= post.author.suspended? ? "#{post.status}, author suspended" : post.status %></td>
+                <td><%= link_to(post.removed? ? "Restore" : "Remove", admin_post_removal_path(post)) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p>No posts yet.</p>
+    <% end %>
+  </section>
+
+  <section id="recent-signups">
+    <h2>Recent signups</h2>
+    <%= render "users", users: @signups %>
+  </section>
+
+  <section id="suspended-users">
+    <h2>Suspended users</h2>
+    <% if @suspended.any? %>
+      <%= render "users", users: @suspended %>
+    <% else %>
+      <p>Nobody is suspended.</p>
+    <% end %>
+  </section>
+</div>

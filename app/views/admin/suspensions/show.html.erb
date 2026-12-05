@@ -1,0 +1,40 @@
+<% content_for :title, "Moderate user - Code Rank" %>
+
+<div class="post">
+  <h1><%= @user.display_name %></h1>
+  <p>
+    <% if @user.username.present? %>
+      <%= link_to "github.com/#{@user.username}", "https://github.com/#{@user.username}", rel: "nofollow ugc" %>.
+    <% end %>
+    Signed up <%= l(@user.created_at.to_date, format: "%B %-d, %Y") %>.
+    Role: <%= @user.role %>.
+    <%= "Suspended." if @user.suspended? %>
+  </p>
+
+  <%= render "admin/shared/errors", record: @user %>
+
+  <% if @user.suspended? %>
+    <%= form_with url: admin_user_suspension_path(@user), method: :delete, class: "modern-form" do %>
+      <div class="form-group">
+        <%= label_tag :reason, "Note (optional)" %>
+        <%= text_area_tag :reason, params[:reason], maxlength: 1000, rows: 3, class: "form-input" %>
+      </div>
+      <%= submit_tag "Unsuspend user", class: "nav-button" %>
+    <% end %>
+  <% elsif (refusal = @user.suspension_refusal(Current.user)) %>
+    <p><%= refusal %></p>
+  <% else %>
+    <p>Suspending signs the user out, keeps them out and hides all their posts.</p>
+    <%= form_with url: admin_user_suspension_path(@user), class: "modern-form" do %>
+      <div class="form-group">
+        <%= label_tag :reason, "Reason for suspension" %>
+        <%= text_area_tag :reason, params[:reason], required: true, maxlength: 1000, rows: 3, class: "form-input" %>
+      </div>
+      <%= submit_tag "Suspend user", class: "nav-button" %>
+    <% end %>
+  <% end %>
+
+  <%= render "admin/shared/history", record: @user %>
+
+  <p><%= link_to "Back to admin", admin_root_path %></p>
+</div>

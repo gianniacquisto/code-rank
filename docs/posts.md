@@ -15,16 +15,37 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 | Status | Reads it | Edits it | Publishes it |
 | --- | --- | --- | --- |
 | `draft` | author, admins | author, admins | author |
-| `published` | everyone | author, admins | already published |
+| `published` | everyone, unless the author is suspended: then admins | author, admins | already published |
 | `removed` | admins | admins | nobody |
 
-A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Nothing in the app removes a post yet: the admin tools do that when they arrive.
+A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
+
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page and the sitemap, later listings, MCP and export, goes through it and never filters on the status alone.
 
 ## Publishing
 
 Publishing needs a body. The first time, the author agrees to CC BY 4.0; `users.accepted_license_at` and `users.accepted_license` record when and which version, and the question is not asked again.
 
 An account younger than 7 days publishes at most 3 posts in any 24 hours. The count goes by `published_at`, so a post removed afterwards still counts.
+
+## Moderation
+
+Anyone signed in publishes at once, so admins act afterwards. `/admin` lists the 50 most recently published posts (removed ones included, drafts not), the 50 newest accounts and everyone suspended. A post's page also links an admin to its actions. A guest who asks for anything under `/admin` is sent to sign in; a signed-in user who is not an admin gets 403. Every admin controller inherits `Admin::BaseController`, which is where that is decided. Making someone an admin is the `users:promote` task, see [CONTEXT.md](../CONTEXT.md).
+
+| Action | Applies to | Effect | Reason |
+| --- | --- | --- | --- |
+| Remove | a `published` post | status `removed`; the row, slug and `published_at` stay | required |
+| Restore | a `removed` post | back to `published`, same `published_at` | optional |
+| Suspend | a user who is not an admin and not yourself | `users.suspended_at` set, all their sessions deleted | required |
+| Unsuspend | a suspended user | `users.suspended_at` cleared | optional |
+
+A suspended user cannot sign in. Their posts keep their status, so a draft stays a draft and a removed post stays removed; they are hidden from everyone but admins through `users.suspended_at`, and unsuspending brings them back as they were. Technologies they added and stars they gave stay.
+
+The sitemap may be cached for an hour, so a hidden post's address can stay listed there that long. The post page itself answers 404 at once.
+
+Each action writes one row to `moderation_events`: the admin (`actor_id`), the action, the post or user (polymorphic target), the reason and the time. The table is append-only (the app refuses to change or delete a row) and is the only place a reason is kept. A post's or user's admin page shows its rows. An action that is refused changes nothing and logs nothing.
+
+Moderating technologies and topics is not part of the app yet.
 
 ## Rendering
 
@@ -56,4 +77,4 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 ## Where else posts appear
 
-The sitemap lists published posts. No page lists posts yet, so an author finds a draft again only by its address.
+The sitemap lists publicly visible posts. No page lists posts yet, so an author finds a draft again only by its address.

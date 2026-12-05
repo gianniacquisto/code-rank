@@ -1,0 +1,13 @@
+<% events = record.moderation_events.includes(:actor).order(:id) %>
+<% if events.any? %>
+  <h2>History</h2>
+  <ul class="moderation-history">
+    <% events.each do |event| %>
+      <li>
+        <%= tag.time event.created_at.utc.strftime("%Y-%m-%d %H:%M UTC"), datetime: event.created_at.utc.iso8601 %>:
+        <%= event.action.humanize.downcase %> by <%= event.actor.display_name %>
+        <%= tag.p(event.reason) if event.reason %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

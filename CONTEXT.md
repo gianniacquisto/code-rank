@@ -72,6 +72,15 @@ bin/kamal deploy                  # Deploy from local to production
 Kamal names containers with the commit digest: `code-rank-web-<sha>`.
 Each `kamal deploy` keeps the 5 most recent stopped containers (shown as `Exited`) and removes older ones, so there is normally nothing to clean up by hand.
 
+### Making an admin
+Admin is the `role` column, and nothing in the app sets it. The person signs in on code-rank.com with GitHub once, then:
+
+```bash
+bin/kamal app exec --reuse 'bin/rails "users:promote[github_username]"'
+```
+
+The task refuses when no user, or more than one, has that username. An admin sees an "Admin" link in the nav (`/admin`), described in [docs/posts.md](docs/posts.md#moderation).
+
 ### Secrets
 Defined in `.kamal/secrets` (tracked in git, so references only, never raw values; the Deploy workflow overwrites it on the runner). Locally it reads:
 - `config/master.key` (RAILS_MASTER_KEY)

@@ -54,6 +54,8 @@ github:
 
 Edit that file with `bin/rails credentials:edit --environment development`. Its key is `config/credentials/development.key`, which is never committed. Without the pair the app still runs, but signing in stops with "GitHub sign-in did not complete." The tests need neither the file nor the key.
 
+**Admin pages.** After signing in once, `bin/rails "users:promote[your_github_username]"` makes your account an admin, which opens `/admin`.
+
 **Tests and checks.**
 
 - `bin/rails test` runs the tests.
