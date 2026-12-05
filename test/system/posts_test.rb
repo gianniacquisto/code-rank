@@ -27,7 +27,7 @@ class PostsSystemTest < ApplicationSystemTestCase
     click_link "Write a post"
     fill_in "Title", with: "How our queue works"
     fill_in "Summary", with: "One database, one queue."
-    fill_in "Body", with: DIAGRAMS
+    fill_in_body DIAGRAMS
     select "rails", from: "Technologies"
     click_button "Save draft"
 
@@ -93,16 +93,5 @@ class PostsSystemTest < ApplicationSystemTestCase
       assert_selector "pre.mermaid svg", text: "Solid Queue"
       # Mermaid's own stylesheet, which the strict policy would block.
       assert evaluate_script("[...document.querySelectorAll('pre.mermaid svg style')].every(style => style.sheet?.cssRules.length > 0)")
-    end
-
-    # Buffered, so it also reports what was blocked before it started observing.
-    def policy_violations
-      evaluate_script(<<~JS)
-        (() => {
-          const observer = new ReportingObserver(() => {}, { types: ["csp-violation"], buffered: true })
-          observer.observe()
-          return observer.takeRecords().map(report => `${report.body.effectiveDirective} ${report.body.blockedURL}`)
-        })()
-      JS
     end
 end

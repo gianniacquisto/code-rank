@@ -13,8 +13,12 @@
   </div>
 
   <div class="form-group">
-    <%= form.label :body, "Body (markdown; a ```mermaid block draws a diagram)" %>
+    <%= form.label :body, "Body", id: "post_body_label" %>
     <%= form.text_area :body, class: "form-input post-source", rows: 20 %>
+    <%# app/javascript/live_editor.js draws the editor here and hides the textarea, which still holds the body. %>
+    <div class="form-input" data-live-store="post_body" data-live-image="image_upload" aria-labelledby="post_body_label" hidden></div>
+    <p class="editor-hint" data-live-hint="off">Markdown. A ```mermaid block draws a diagram.</p>
+    <p class="editor-hint" data-live-hint="on" hidden>Type / for blocks. Tab indents; Escape, then Tab, leaves the editor.</p>
   </div>
 
   <%= render "posts/image_upload" %>

@@ -14,11 +14,11 @@ class UploadsSystemTest < ApplicationSystemTestCase
     within("main") { click_button "Sign in with GitHub" }
     click_link "Write a post"
     fill_in "Title", with: "How our queue works"
-    fill_in "Body", with: "Before."
+    fill_in_body "Before."
 
     attach_file "Add an image", file_with("diagram [v2].gif", "GIF89a")
     assert_selector "[role=status]", text: "Only PNG, WebP and SVG images can be uploaded."
-    assert_field "Body", with: "Before."
+    assert_body "Before."
 
     attach_file "Add an image", file_with("too-big.png", PNG + "\0" * 2.megabytes)
     assert_selector "[role=status]", text: "The file is larger than 2 MB."
@@ -26,12 +26,12 @@ class UploadsSystemTest < ApplicationSystemTestCase
     attach_file "Add an image", Rails.public_path.join("icon.png").to_s
     assert_selector "[role=status]", text: "Image added to the body."
     first = Upload.last
-    assert_field "Body", with: "Before.\n![icon](#{first.url})\n"
+    assert_body "Before.\n![icon](#{first.url})\n"
 
     # The same input takes a second file, an SVG, at the cursor.
     attach_file "Add an image", file_with("pipeline [v2].svg", SVG)
-    assert_field "Body", with: /!\[pipeline v2\]\(\/uploads\/\d{4}\/\h{32}\.svg\)/
-    assert_field "Body", with: "Before.\n![icon](#{first.url})\n![pipeline v2](#{Upload.last.url})\n"
+    assert_body /!\[pipeline v2\]\(\/uploads\/\d{4}\/\h{32}\.svg\)/
+    assert_body "Before.\n![icon](#{first.url})\n![pipeline v2](#{Upload.last.url})\n"
 
     click_button "Save draft"
 

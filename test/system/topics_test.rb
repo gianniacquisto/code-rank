@@ -9,7 +9,7 @@ class TopicsSystemTest < ApplicationSystemTestCase
     click_link "Write a post"
     fill_in "Title", with: "Which models we serve"
     fill_in "Summary", with: "Two small ones."
-    fill_in "Body", with: "Prose."
+    fill_in_body "Prose."
     select "rails", from: "Technologies"
     check "LLMs"
     click_button "Save draft"

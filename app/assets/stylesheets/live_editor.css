@@ -1,0 +1,307 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (c) 2026 Gianni Acquisto
+ *
+ * Copied from Tandem (https://github.com/gianniacquisto/tandem), commit
+ * c775f1f33bd2ecdba330443c9093b6343034af1d, rust/core/src/serve/static/app.css:
+ * the live editor and its slash menu. Changed here: Code Rank's colours, no
+ * wikilinks or callout boxes.
+ */
+
+/* The colours and sizes of application.css, named once for the rules below. */
+.lp,
+.slash,
+.editor-hint {
+  --live-ink: #282c34;
+  --live-ink-dim: #586069;
+  --live-line: #d1d5da;
+  --live-paper: #fff;
+  --live-parchment: #f6f8fa;
+  --live-accent: #0366d6;
+  --live-shadow: rgba(0, 0, 0, 0.15);
+  --live-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --space-list: 18px;
+}
+
+/* Editing in place: the post's own text, styled as the page it makes. A line
+ * shows its markdown markers only while the cursor is in it. */
+.lp {
+  position: relative;
+  min-height: 20em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  caret-color: var(--live-ink);
+  cursor: text;
+}
+
+/* The hint rides the focused empty line, and can be neither selected nor copied.
+ * A zero-width box, so the caret blinks at the start of the line before the text. */
+.lp:focus .lp__line--hint::before {
+  content: "Type / for blocks" / "";
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  color: var(--live-ink-dim);
+  pointer-events: none;
+  user-select: none;
+}
+
+.lp__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.editor-hint {
+  margin: 4px 0 0;
+  color: var(--live-ink-dim);
+  font-size: 0.85em;
+}
+
+.lp__line {
+  display: inline;
+}
+
+.lp__m {
+  display: none;
+  color: var(--live-ink-dim);
+}
+
+.lp__line--active .lp__m {
+  display: inline;
+}
+
+.lp__line--h1 { font-size: 2em; font-weight: 700; line-height: 1.3; }
+.lp__line--h2 { font-size: 1.55em; font-weight: 700; line-height: 1.35; }
+.lp__line--h3 { font-size: 1.25em; font-weight: 700; line-height: 1.4; }
+.lp__line--h4,
+.lp__line--h5,
+.lp__line--h6 { font-weight: 700; }
+
+.lp__line--quote {
+  padding-left: 14px;
+  border-left: 3px solid var(--live-line);
+  color: var(--live-ink-dim);
+}
+
+.lp__line--quote.lp__line--active {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.lp__line--bullet:not(.lp__line--active)::before {
+  content: "\2022";
+  position: absolute;
+  margin-left: -1.1em;
+  color: var(--live-ink-dim);
+}
+
+.lp__line--bullet.lp__line--d1:not(.lp__line--active)::before { content: "\25E6"; }
+.lp__line--bullet.lp__line--d2:not(.lp__line--active)::before { content: "\25AA"; }
+
+/* --depth is set on the line by live_editor.js. */
+.lp__line--bullet:not(.lp__line--active) {
+  margin-left: calc(1.1em + var(--depth, 0) * var(--space-list));
+}
+
+/* A list line off the caret is a block so a long item wraps under its own
+ * text column; the trailing newline ends the block without an empty line. */
+.lp__line--list:not(.lp__line--active) {
+  display: block;
+}
+
+/* The marker hangs in the first column; wrapped text lines up under the text. */
+.lp__line--number:not(.lp__line--active) {
+  padding-left: 1.8em;
+  text-indent: -1.8em;
+}
+
+.lp__line--number:not(.lp__line--active) .lp__num {
+  display: inline-block;
+  min-width: 1.8em;
+  text-indent: 0;
+}
+
+.lp__line--task:not(.lp__line--active) {
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+}
+
+/* A nested number or task steps in by the same list indent. */
+.lp__line--number:not(.lp__line--active),
+.lp__line--task:not(.lp__line--active) {
+  margin-left: calc(var(--depth, 0) * var(--space-list));
+}
+
+/* A lettered or roman label is drawn over digits that stay in the text, shrunk
+ * to nothing off the active line. */
+.lp__line:not(.lp__line--active) .lp__num[data-label]::before {
+  content: attr(data-label);
+}
+
+.lp__line:not(.lp__line--active) .lp__num[data-label] .lp__digits {
+  font-size: 0;
+}
+
+.lp__num,
+.lp__task {
+  color: var(--live-ink-dim);
+}
+
+/* The `[ ]` characters stay in the text; off the active line they shrink to
+ * nothing and a box is drawn in their place. */
+.lp__line--task:not(.lp__line--active) .lp__task {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  /* The box takes the bullet dot's place: the same 1.1em column (1.1 x the
+   * editor's 16px; em is 0 here, the characters are shrunk away). */
+  margin-left: -4px;
+  margin-right: 7.6px;
+  border: 1.5px solid var(--live-ink-dim);
+  border-radius: 5px;
+  vertical-align: middle;
+  font-size: 0;
+  cursor: pointer;
+}
+
+.lp__line--done:not(.lp__line--active) .lp__task {
+  border-color: var(--live-accent);
+  background: var(--live-accent);
+}
+
+/* A drawn tick, centred in the box. */
+.lp__line--done:not(.lp__line--active) .lp__task::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: 0.5px;
+  width: 3px;
+  height: 7px;
+  border: solid var(--live-paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.lp__line--done:not(.lp__line--active) {
+  color: var(--live-ink-dim);
+  text-decoration: line-through;
+}
+
+.lp__line--rule:not(.lp__line--active) {
+  color: transparent;
+}
+
+/* An inline line is only as wide as its text, so the rule is drawn by a
+ * pseudo-element that spans the editor, positioned where the line sits. */
+.lp__line--rule:not(.lp__line--active)::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  margin-top: 0.8em;
+  background: var(--live-line);
+  pointer-events: none;
+}
+
+.lp__line--fence {
+  color: var(--live-ink-dim);
+  font-family: var(--live-font-mono);
+  font-size: 14px;
+}
+
+.lp__line--code {
+  background: var(--live-parchment);
+  font-family: var(--live-font-mono);
+  font-size: 14px;
+}
+
+.lp__code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--live-parchment);
+  font-family: var(--live-font-mono);
+  font-size: 0.9em;
+}
+
+.lp__link {
+  color: var(--live-accent);
+  text-decoration: underline;
+}
+
+.lp__line--active {
+  border-radius: 4px;
+}
+
+/* The slash menu: a small listbox under the caret, outside the post's text. */
+.slash {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  box-sizing: border-box;
+  width: 280px;
+  max-height: 320px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--live-line);
+  border-radius: 12px;
+  background: var(--live-paper);
+  box-shadow: 0 8px 28px var(--live-shadow);
+  color: var(--live-ink);
+  font-size: 13px;
+}
+
+.slash__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.slash__item[aria-selected="true"] {
+  background: var(--live-parchment);
+}
+
+.slash__glyph {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--live-line);
+  border-radius: 5px;
+  background: var(--live-paper);
+  color: var(--live-ink-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.slash__label {
+  flex: 1 1 auto;
+}
+
+.slash__hint {
+  color: var(--live-ink-dim);
+  font-family: var(--live-font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.slash__empty {
+  padding: 6px 8px;
+  color: var(--live-ink-dim);
+}

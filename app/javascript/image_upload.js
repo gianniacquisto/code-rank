@@ -56,9 +56,14 @@ function altText(name) {
 
 // On a line of its own.
 function insert(textarea, markdown) {
+  // The live editor, where there is one, takes it at its own cursor.
+  const asked = new CustomEvent("live-editor:insert", { cancelable: true, detail: markdown })
+  if (!textarea.dispatchEvent(asked)) return
+
   const end = textarea.value.length
   const [from, to] = visited.has(textarea) ? [textarea.selectionStart, textarea.selectionEnd] : [end, end]
   const before = from > 0 && textarea.value[from - 1] !== "\n" ? "\n" : ""
 
   textarea.setRangeText(`${before}${markdown}\n`, from, to, "end")
+  textarea.dispatchEvent(new Event("input", { bubbles: true }))
 }

@@ -25,6 +25,16 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to post_path(created)
   end
 
+  # Without script, or without plaintext editing, the textarea is the editor.
+  test "the post form shows a plain textarea, with the live editor's root hidden beside it" do
+    login_as @author
+    get new_post_path
+
+    assert_select "textarea#post_body[name='post[body]']:not([hidden])"
+    assert_select "div[data-live-store=post_body][data-live-image=image_upload][hidden]"
+    assert_select "input[type=file]#image_upload"
+  end
+
   test "a technology repeated in the request is added once" do
     login_as @author
     id = technologies(:rails).id

@@ -66,6 +66,18 @@ A topic page is open to everyone, signed in or not. It shows the description, th
 
 `db/topics.yml` lists them. `Topic.seed!` inserts the ones that are missing, matched by name whatever its case, and changes none that exist. `db/seeds.rb` calls it, and so did the data migration that brought the list to production, which only runs `db:prepare` and so never seeds an existing database. Editing the file therefore reaches new databases only: bringing a later addition to production takes a new migration.
 
+## Writing
+
+The post form's body is a textarea, and `#post_body` stays the one thing that is saved. With script, `app/javascript/live_editor.js` hides it and draws a live editor in its place: one surface holding the plain markdown, each line styled as it will read, with its markers shown only on the line the cursor is in. Without script, or in a browser without `contenteditable="plaintext-only"`, the textarea is the editor.
+
+- `/` at the start of a line or after a space (never in code) opens a menu of blocks: text, headings, lists, to-do, quote, code block, [Mermaid diagram](#diagrams-and-the-content-security-policy), [Image...](#images) and divider. It offers only what [rendering](#rendering) draws.
+- Tab and Shift+Tab indent. Escape, then Tab, leaves the editor, and the editor's accessible description says so.
+- There is no preview and no autosave.
+- The editor draws a line by its own rules, which are simpler than the renderer's (tables and footnotes show as source), so the post page is what counts.
+- The editor never writes a `style` attribute, which the Content Security Policy would refuse: it sets styles through the element's `style` object.
+
+`live_editor.js` and `live_editor.css` are copied from Tandem, carry its commit in their header and are AGPL-3.0-only, unlike the rest of the code. `/license` names both.
+
 ## Rendering
 
 The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
@@ -84,7 +96,7 @@ The limits exist because there is no render cache: every request pays for the wh
 
 ## Images
 
-A signed-in user adds an image with the file input on the post form. It uploads at once and writes `![name](/uploads/...)` into the body, at the cursor, or at the end when the body has not been clicked into. The upload stays even if the post is never saved.
+A signed-in user adds an image with the file input on the post form. It uploads at once and writes `![name](/uploads/...)` into the body on a line of its own, at the cursor, or at the end when the cursor has never been in the body. "Image..." in the [editor's menu](#writing) opens the same input. The upload stays even if the post is never saved.
 
 ### What is accepted
 

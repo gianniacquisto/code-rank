@@ -33,15 +33,4 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
     def computed_style(selector, property)
       evaluate_script("getComputedStyle(document.querySelector(arguments[0]))[arguments[1]]", selector, property)
     end
-
-    # Buffered, so it also reports what was blocked before it started observing.
-    def policy_violations
-      evaluate_script(<<~JS)
-        (() => {
-          const observer = new ReportingObserver(() => {}, { types: ["csp-violation"], buffered: true })
-          observer.observe()
-          return observer.takeRecords().map(report => `${report.body.effectiveDirective} ${report.body.blockedURL}`)
-        })()
-      JS
-    end
 end
