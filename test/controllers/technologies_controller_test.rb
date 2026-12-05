@@ -30,6 +30,20 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Ruby on Rails"
   end
 
+  test "a stored address with markup in it stays an escaped https link" do
+    @rails.update_columns(homepage_url: %(https://example.com/?a=1&b="><script>), github_description: nil)
+
+    get technology_path(@rails)
+
+    assert_select ".technology-homepage a[href=?]", %(https://example.com/?a=1&b="><script>), %(https://example.com/?a=1&b="><script>)
+    assert_select ".technology-homepage script", false
+    assert_includes response.body, %(href="https://example.com/?a=1&amp;b=&quot;&gt;&lt;script&gt;")
+
+    @rails.update_columns(homepage_url: "javascript:alert(1)")
+    get technology_path(@rails)
+    assert_select ".technology-homepage a[href=?]", "https://javascript:alert(1)"
+  end
+
   test "without a description of its own it shows GitHub's, labelled and dated" do
     @rails.update_columns(github_description: "Ruby on <Rails>", github_stars: 1, github_fetched_at: Time.utc(2026, 12, 5))
 

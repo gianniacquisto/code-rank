@@ -17,14 +17,14 @@
 
   <% if @technology.homepage_url %>
     <%# The scheme is written here, so the link is https whatever the column holds. %>
-    <% address = @technology.homepage_url.sub(%r{\Ahttps://}i, "") %>
-    <p class="technology-homepage">Homepage: <%= link_to "https://#{address}", "https://#{address}", rel: "nofollow ugc" %></p>
+    <% homepage = "https://#{@technology.homepage_url.sub(%r{\Ahttps://}i, "")}" %>
+    <p class="technology-homepage">Homepage: <%= link_to homepage, html_escape(homepage), rel: "nofollow ugc" %></p>
   <% end %>
 
   <% if @technology.github_repo %>
     <section class="github-facts">
       <h2>On GitHub</h2>
-      <p><%= link_to @technology.github_repo, "https://github.com/#{@technology.github_repo}", rel: "nofollow ugc" %></p>
+      <p><%= link_to @technology.github_repo, html_escape("https://github.com/#{@technology.github_repo}"), rel: "nofollow ugc" %></p>
       <% if @technology.github_fetched_at && @technology.github_stars %>
         <% if @technology.github_archived? %>
           <p><span class="badge">archived on GitHub</span></p>
