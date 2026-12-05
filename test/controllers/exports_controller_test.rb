@@ -128,6 +128,47 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "no-cache, private", response.headers["Cache-Control"]
   end
 
+  test "an author signing in again does not change the ETag" do
+    mock_github(uid: "1001", username: "user-one", name: "Ada")
+    sign_in_with_github
+
+    assert_sign_in_leaves_the_export_unchanged
+  end
+
+  test "signing in again with the account used last does not change the ETag" do
+    mock_github(uid: "2002", username: "ada-second", name: "Ada",
+      emails: [ { email: "one@example.com", primary: true, verified: true } ])
+    travel 1.second
+    sign_in_with_github
+
+    assert_sign_in_leaves_the_export_unchanged
+  end
+
+  test "a new avatar, which the export does not show, does not change the ETag" do
+    mock_github(uid: "1001", username: "user-one", name: "Ada")
+    sign_in_with_github
+    mock_github(uid: "1001", username: "user-one", name: "Ada", avatar_url: "https://avatars.example.com/new")
+
+    assert_sign_in_leaves_the_export_unchanged
+    assert_equal "https://avatars.example.com/new", @author.reload.avatar_url
+  end
+
+  test "a new login or name given at sign-in changes the ETag" do
+    mock_github(uid: "1001", username: "user-one", name: "Ada")
+    sign_in_with_github
+
+    [ { username: "ada-renamed", name: "Ada" }, { username: "ada-renamed", name: "Grace" } ].each do |info|
+      get "/export.json"
+      etag = response.headers["ETag"]
+      travel 1.second
+      mock_github(uid: "1001", **info)
+      sign_in_with_github
+      get "/export.json", headers: { "If-None-Match" => etag }
+
+      assert_response :success, info.inspect
+    end
+  end
+
   test "the ETag changes with whatever the export shows" do
     admin = create_admin
     rails = technologies(:rails)
@@ -176,6 +217,20 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
   private
     def export
       response.parsed_body
+    end
+
+    # Signs in as mock_github last said, later than everything so far.
+    def assert_sign_in_leaves_the_export_unchanged
+      get "/export.json"
+      document, etag = response.body, response.headers["ETag"]
+
+      travel 1.minute
+      assert_difference("Session.count", 1) { sign_in_with_github }
+      get "/export.json"
+      assert_equal document, response.body
+      get "/export.json", headers: { "If-None-Match" => etag }
+
+      assert_response :not_modified
     end
 
     def technology(slug)

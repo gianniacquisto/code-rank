@@ -88,6 +88,8 @@ Fields are added, and never renamed or removed. A change that would break a read
 
 The document is built on each request, so there is no file to go stale. It is sent with `Cache-Control: no-cache, private` and an ETag made from the number of rows and the latest change of what it reads (and the host): a request with `If-None-Match` gets a 304 without the document being built. A change to the layout alone does not change the ETag, so a held copy gets the new fields after the next change to the data.
 
+Signing in does not change the ETag unless it changes the author's login or name, or which GitHub account is listed, so polling does not show when an author signs in.
+
 Each IP address gets 30 requests an hour, 304s included, then 429.
 
 Building it reads every post into memory. Revisit this (a generated file, or pages) when the document reaches several MB.
