@@ -20,7 +20,7 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 
 A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
 
-A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, the home page, the post and topic indexes, topic and technology pages, the technology list, the sitemap and the [export](export.md), later other listings and MCP, goes through it and never filters on the status alone.
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, the home page, the post and topic indexes, topic and technology pages, the technology list, the sitemap, the [export](export.md) and the [MCP server](mcp.md), later other listings, goes through it and never filters on the status alone.
 
 ## Publishing
 
@@ -126,9 +126,9 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 These pages are open to everyone and show publicly visible posts only, newest first publish first. A post in a list shows its title, author, date, summary and technologies.
 
-- `/`, the home page, says what Code Rank is, lists the 10 latest posts with a link to all of them, and lists the root topics in name order, each with its post count and a link to `/topics`.
+- `/`, the home page, says what Code Rank is, lists the 10 latest posts with a link to all of them, lists the root topics in name order, each with its post count and a link to `/topics`, and says how to connect an agent to the [MCP server](mcp.md).
 - `/posts` lists every post, without paging.
 - `/topics` lists every topic, each root followed by its children (indented), with post counts. A count includes the children's posts as the [topic page](#topics) does, and zero is shown.
 - Topic and technology pages list their posts.
 
-The nav links the home page (the brand), Posts, Topics and Technologies; a signed-in user also gets "Write a post", and an admin "Admin". The sitemap lists `/`, `/posts`, `/topics`, `/license`, every topic and technology page and every publicly visible post. Every page ends in a footer that links `/license` and the source repository. [`/export.json`](export.md) carries every publicly visible post with its whole body, but not the [image files](export.md#uploaded-images) the body links to. No page lists an author's drafts, so an author finds one again only by its address.
+The nav links the home page (the brand), Posts, Topics and Technologies; a signed-in user also gets "Write a post", and an admin "Admin". The sitemap lists `/`, `/posts`, `/topics`, `/license`, every topic and technology page and every publicly visible post. Every page ends in a footer that links `/license` and the source repository. [`/export.json`](export.md) carries every publicly visible post with its whole body, but not the [image files](export.md#uploaded-images) the body links to, and the [MCP server](mcp.md) searches and answers the same posts for agents. No page lists an author's drafts, so an author finds one again only by its address.

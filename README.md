@@ -6,7 +6,25 @@ I am building this site in open source in order to demystify building a website/
 
 ## What this is
 
-Code Rank is a Ruby on Rails 8 app. The product brief, what the site is becoming and why, is in [docs/vision.md](docs/vision.md). How posts behave, are rendered and draw diagrams is in [docs/posts.md](docs/posts.md). What a technology is and how its GitHub facts are fetched is in [docs/technologies.md](docs/technologies.md). The whole public dataset downloads as JSON from `/export.json`, described in [docs/export.md](docs/export.md).
+Code Rank is a Ruby on Rails 8 app. The product brief, what the site is becoming and why, is in [docs/vision.md](docs/vision.md). How posts behave, are rendered and draw diagrams is in [docs/posts.md](docs/posts.md). What a technology is and how its GitHub facts are fetched is in [docs/technologies.md](docs/technologies.md). The whole public dataset downloads as JSON from `/export.json`, described in [docs/export.md](docs/export.md). AI agents search and read the posts over MCP at `https://code-rank.com/mcp`, whose contract is [docs/mcp.md](docs/mcp.md).
+
+## Connect your agent
+
+The MCP server is read-only and needs no account. Claude Code:
+
+```sh
+claude mcp add --transport http code-rank https://code-rank.com/mcp
+```
+
+Cursor, in `~/.cursor/mcp.json` or a project's `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "code-rank": { "url": "https://code-rank.com/mcp" }
+  }
+}
+```
 
 ## Run it locally
 

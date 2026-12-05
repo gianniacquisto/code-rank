@@ -51,6 +51,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav button", "Sign in with GitHub"
   end
 
+  test "says how to connect an agent to the MCP server of the host asked" do
+    get root_path
+
+    assert_select "h2", "Connect your agent"
+    assert_select "p code", "http://www.example.com/mcp"
+    assert_select "pre code", "claude mcp add --transport http code-rank http://www.example.com/mcp"
+    cursor = css_select("pre code").last.text
+    assert_equal({ "mcpServers" => { "code-rank" => { "url" => "http://www.example.com/mcp" } } }, JSON.parse(cursor))
+  end
+
   private
     def create_post(title, publish: true, **attributes)
       @author.posts.create!(title: title, body: "b", **attributes).tap { |post| assert post.publish if publish }

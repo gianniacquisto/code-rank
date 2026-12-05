@@ -53,6 +53,18 @@ module ActiveSupport
   end
 end
 
+module RateLimitTestHelpers
+  # The test environment's cache stores nothing, so the limit's counter gets a real one for the block.
+  def counting_rate_limits(controller)
+    memory = ActiveSupport::Cache::MemoryStore.new
+    store = controller.cache_store
+    store.define_singleton_method(:increment) { |*args, **options| memory.increment(*args, **options) }
+    yield
+  ensure
+    store.singleton_class.remove_method(:increment)
+  end
+end
+
 module AdminTestHelpers
   def create_admin(uid: "9000", username: "the-admin")
     User.create!(role: "admin", username: username).tap { |admin| admin.identities.create!(provider: "github", uid: uid) }

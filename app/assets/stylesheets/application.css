@@ -417,7 +417,8 @@ th a.current.desc::after {
     height: auto;
 }
 
-.post-body pre {
+.post-body pre,
+.mcp-connect pre {
     overflow-x: auto;
     padding: 12px;
     background-color: #f6f8fa;
