@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "0bf1884438e3ec7088cdc5c8143ed417dee6604115b797a20c5a14bda7728fce",
+      "check_name": "SendFile",
+      "message": "Model attribute used in file name",
+      "file": "app/controllers/uploads_controller.rb",
+      "line": 28,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(Upload.find_by!(:path => (\"#{params[:year]}/#{params[:name]}\")).file, :type => Upload.find_by!(:path => (\"#{params[:year]}/#{params[:name]}\")).content_type, :disposition => \"inline\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "UploadsController",
+        "method": "show"
+      },
+      "user_input": "Upload.find_by!(:path => (\"#{params[:year]}/#{params[:name]}\")).file",
+      "confidence": "Medium",
+      "cwe_id": [
+        22
+      ],
+      "note": "path is written by Upload itself (year, random hex, extension from the content); no request value reaches it"
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

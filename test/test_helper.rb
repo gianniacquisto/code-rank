@@ -7,6 +7,7 @@ end
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "support/upload_files"
 
 # No test talks to GitHub: OmniAuth answers with whatever mock_github set.
 OmniAuth.config.test_mode = true
