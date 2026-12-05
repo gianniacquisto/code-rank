@@ -47,6 +47,8 @@ class UploadTest < ActiveSupport::TestCase
       "a relative link" => svg('<a href="/session/new"><rect/></a>'),
       "an animation that writes a link" => svg('<a><animate attributeName="href" values="javascript:alert(1)"/></a>'),
       "a set that writes a handler" => svg('<set attributeName="onmouseover" to="alert(1)"/>'),
+      "a set that writes a link under a non-ASCII prefix" => svg('<a href="#a"><set xmlns:é="http://www.w3.org/1999/xlink" attributeName="é:href" to="https://example.com/"/></a>'),
+      "an animation that writes a link under a non-Latin prefix" => svg('<a href="#a"><animate xmlns:リンク="http://www.w3.org/1999/xlink" attributeName=" リンク:href " values="/technologies"/></a>'),
       "a base that moves fragment links" => svg('<use href="#a"/>', 'xml:base="https://example.com/x.svg"'),
       "an HTML element" => svg('<meta xmlns="http://www.w3.org/1999/xhtml" http-equiv="refresh" content="0;url=https://example.com"/>'),
       "an entity that smuggles markup" => %(<!DOCTYPE svg [<!ENTITY x "<script>alert(1)</script>">]>#{svg("&x;")}),

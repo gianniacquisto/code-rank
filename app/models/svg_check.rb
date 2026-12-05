@@ -10,8 +10,9 @@ class SvgCheck
   # document what the checks below do not see. A doctype without them is fine.
   DTD_DECLARATION = /<!(?:ENTITY|ATTLIST|ELEMENT|NOTATION)/
   DECLARED_ENCODING = /\A<\?xml\s[^>]*?encoding\s*=\s*["']([^"']*)["']/
-  # What an animation may not write to: links and event handlers.
-  ANIMATED_TARGET = /\A\s*(?:[\w.-]+:)?(?:href\s*\z|on)/i
+  # What an animation may not write to: links and event handlers. A namespace prefix
+  # is any XML name, not only ASCII, so whatever stands before a colon counts as one.
+  ANIMATED_TARGET = /\A(?:[^:]*:)?\s*(?:href\s*\z|on)/i
 
   def self.call(bytes)
     new(bytes).call
