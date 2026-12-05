@@ -14,6 +14,7 @@ class PostMarkdown
 
   TAGS = %w[a blockquote br code del em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section strong sup table tbody td th thead tr ul].freeze
   ATTRIBUTES = %w[align alt aria-label checked class disabled href id lang src start title type].freeze
+  BLOCKS = %w[blockquote h1 h2 h3 h4 h5 h6 hr ol p pre section table ul].freeze
   LINK_REL = "nofollow ugc"
   WIKILINK = /\[\[(technology|topic):([^\[\]\r\n]{1,200})\]\]/
 
@@ -68,6 +69,9 @@ class PostMarkdown
         # Before the site's own links go in: those carry no rel.
         fragment.css("a").each { |link| link["rel"] = LINK_REL }
         link_wikilinks(fragment)
+        name_task_boxes(fragment)
+        # Before the anchors, whose "#" is no part of what a box or a block says.
+        contain_wide_blocks(fragment)
         anchor_headings(fragment)
       end
     end
@@ -167,6 +171,37 @@ class PostMarkdown
     def path_to(kind, id, slug)
       routes = Rails.application.routes.url_helpers
       kind == "technology" ? routes.technology_path(Technology.param_for(id, slug)) : routes.topic_path(slug)
+    end
+
+    # A task list's checkbox has no label of its own: it is named by the text that follows
+    # it, up to the next block, so that nested items are not part of the name.
+    def name_task_boxes(fragment)
+      fragment.css("input[type=checkbox]").each do |box|
+        node = box.next_sibling
+        # In a loose list the text is a paragraph behind the box.
+        node = node.next_sibling while node&.text? && node.text.blank?
+        if node&.name == "p"
+          text = node.text
+        else
+          text = +""
+          while node && !BLOCKS.include?(node.name)
+            text << node.text
+            node = node.next_sibling
+          end
+        end
+        box["aria-label"] = text.squish.truncate(200).presence || "Task"
+      end
+    end
+
+    # Code and tables too wide for the page scroll in their own box, which the keyboard
+    # has to be able to reach to scroll it.
+    def contain_wide_blocks(fragment)
+      fragment.css("pre:not(.mermaid)").each { |block| block["tabindex"] = "0" }
+      fragment.css("table").each do |table|
+        box = table.document.create_element("div", class: "post-table", tabindex: "0")
+        table.replace(box)
+        box.add_child(table)
+      end
     end
 
     def anchor_headings(fragment)

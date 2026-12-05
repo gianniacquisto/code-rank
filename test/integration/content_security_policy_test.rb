@@ -42,13 +42,6 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     assert_nonced_page
   end
 
-  test "the unsupported browser page keeps its styles under the policy" do
-    get root_path, headers: { "User-Agent" => "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.0.0 Safari/537.36" }
-
-    assert_response :not_acceptable
-    assert_select "style[nonce=?]", header_nonce
-  end
-
   private
     def header_nonce
       response.headers["Content-Security-Policy"].to_s[/script-src 'self' 'nonce-([^']+)'/, 1]

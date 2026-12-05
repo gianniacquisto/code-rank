@@ -14,8 +14,8 @@
     <h2>Connect your agent</h2>
     <p>AI agents search and read these posts over MCP at <code><%= mcp_url %></code>. It is read-only and needs no account.</p>
     <p>Claude Code:</p>
-    <pre><code>claude mcp add --transport http code-rank <%= mcp_url %></code></pre>
+    <pre tabindex="0"><code>claude mcp add --transport http code-rank <%= mcp_url %></code></pre>
     <p>Cursor, in <code>~/.cursor/mcp.json</code> or a project's <code>.cursor/mcp.json</code>:</p>
-    <pre><code><%= JSON.pretty_generate(mcpServers: { "code-rank" => { url: mcp_url } }) %></code></pre>
+    <pre tabindex="0"><code><%= JSON.pretty_generate(mcpServers: { "code-rank" => { url: mcp_url } }) %></code></pre>
   </section>
 </div>
