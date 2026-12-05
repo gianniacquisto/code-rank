@@ -24,6 +24,9 @@ class Post < ApplicationRecord
   # publicly_visible? is the same rule for a single post.
   scope :publicly_visible, -> { published.where(author_id: User.where(suspended_at: nil)) }
 
+  # As a list of posts shows them, newest first publish first, without the bodies.
+  scope :for_listing, -> { select(:id, :author_id, :slug, :title, :summary, :published_at).includes(:author).order(published_at: :desc, id: :desc) }
+
   validates :title, presence: true, length: { maximum: 200 }
   validates :summary, length: { maximum: 1000 }
   validates :body, length: { maximum: 100_000 }

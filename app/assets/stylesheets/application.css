@@ -327,67 +327,6 @@ th a.current.desc::after {
     margin-bottom: 5px;
 }
 
-/* Star Button Styling */
-.tech-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 0;
-    margin-bottom: 10px;
-}
-
-.tech-name {
-    color: #0366d6;
-    margin: 0;
-}
-
-.tech-stars {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.star-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-}
-
-.star-btn:active {
-    opacity: 0.7;
-}
-
-.star-btn.disabled {
-    opacity: 0.4;
-    cursor: default;
-    pointer-events: none;
-}
-
-.star-icon {
-    display: inline-flex;
-    align-items: center;
-}
-
-.star-inactive .star-icon {
-    fill: none;
-    stroke: #61dafb;
-}
-
-.star-active .star-icon {
-    fill: #f5a623;
-    stroke: #f5a623;
-}
-
-.star-count {
-    font-size: 0.85em;
-    color: #586069;
-    font-weight: 500;
-}
-
 /* Voting Buttons (legacy — kept for reference) */
 .voting-buttons {
     display: inline-flex;
@@ -520,24 +459,56 @@ th a.current.desc::after {
     margin-left: 24px;
 }
 
-.topic-posts {
+.post-list {
     list-style: none;
     padding: 0;
 }
 
-.topic-posts li {
+.post-list li {
     border-bottom: 1px solid #e1e4e8;
     padding-bottom: 8px;
 }
 
-.topic-posts h3 {
+.post-list h3 {
     margin-bottom: 0;
 }
 
 .topic-parent,
-.topic-post-meta {
+.post-list-meta {
     margin: 0;
     color: #586069;
+}
+
+/* Technologies */
+.badge {
+    display: inline-block;
+    border: 1px solid #d1d5da;
+    border-radius: 6px;
+    padding: 0 8px;
+    color: #586069;
+    font-size: 0.85em;
+}
+
+.from-github {
+    display: block;
+    color: #586069;
+    font-size: 0.85em;
+}
+
+.technology-sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.technology-sort a[aria-current] {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.technology-links {
+    list-style: none;
+    padding: 0;
 }
 
 /* Admin */

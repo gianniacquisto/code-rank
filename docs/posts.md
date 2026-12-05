@@ -20,7 +20,7 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 
 A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
 
-A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic pages and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic and technology pages, the technology list and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
 
 ## Publishing
 
@@ -39,7 +39,7 @@ Anyone signed in publishes at once, so admins act afterwards. `/admin` lists the
 | Suspend | a user who is not an admin and not yourself | `users.suspended_at` set, all their sessions deleted | required |
 | Unsuspend | a suspended user | `users.suspended_at` cleared | optional |
 
-A suspended user cannot sign in. Their posts keep their status, so a draft stays a draft and a removed post stays removed; they are hidden from everyone but admins through `users.suspended_at`, and unsuspending brings them back as they were. Technologies they added and stars they gave stay.
+A suspended user cannot sign in. Their posts keep their status, so a draft stays a draft and a removed post stays removed; they are hidden from everyone but admins through `users.suspended_at`, and unsuspending brings them back as they were. Technologies they added stay.
 
 The sitemap may be cached for an hour, so a hidden post's address can stay listed there that long. The post page itself answers 404 at once.
 
@@ -58,7 +58,7 @@ A topic is a problem area, such as web dev or vector search: a name, a slug, an 
 
 An author attaches existing topics to a post, any number, roots and children alike. The post page lists them.
 
-A topic page is open to everyone, signed in or not. It shows the description, the parent or the children, and the publicly visible posts about the topic, newest first publish first, each once. A root's page counts its children's posts as its own; a child's page does not count its root's. Below them are the 10 technologies most of those posts link, ties by name. A technology links to its GitHub repository, as it has no page of its own yet.
+A topic page is open to everyone, signed in or not. It shows the description, the parent or the children, and the publicly visible posts about the topic, newest first publish first, each once. A root's page counts its children's posts as its own; a child's page does not count its root's. Below them are the 10 technologies most of those posts link, ties by name, each linking its [technology page](technologies.md).
 
 ### The starting topics
 
@@ -69,7 +69,7 @@ A topic page is open to everyone, signed in or not. It shows the description, th
 The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
 
 - Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes. Diagrams are drawn afterwards and have their own rule, below.
-- Every link in a body carries `rel="nofollow ugc"`, as do the links to the author and the technologies. Links to topic pages are the site's own and carry none.
+- Every link in a body carries `rel="nofollow ugc"`, as does the link to the author. Links to technology and topic pages are the site's own and carry none.
 - Only images served by this site are shown. An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
@@ -94,4 +94,4 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 ## Where else posts appear
 
-Topic pages list publicly visible posts, and the sitemap lists them and every topic page. No page lists an author's drafts, so an author finds one again only by its address.
+Topic and technology pages list publicly visible posts, and the sitemap lists them and every topic and technology page. No page lists an author's drafts, so an author finds one again only by its address.

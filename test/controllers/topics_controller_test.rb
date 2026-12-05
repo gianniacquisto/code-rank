@@ -19,10 +19,10 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "AI"
     assert_select ".topic-description", "Building with machine learning models."
     assert_select ".topic-children a[href=?]", "/topics/llms", "LLMs"
-    assert_equal [ child, both, older ].map { |post| post_path(post) }, css_select(".topic-posts h3 a").map { |link| link["href"] }
-    assert_select ".topic-posts li:last-child", /In short\./
-    assert_select ".topic-posts li:last-child", /User One/
-    assert_select ".topic-posts li:last-child time[datetime='2026-03-01T00:00:00Z']", "March 1, 2026"
+    assert_equal [ child, both, older ].map { |post| post_path(post) }, css_select(".post-list h3 a").map { |link| link["href"] }
+    assert_select ".post-list li:last-child", /In short\./
+    assert_select ".post-list li:last-child", /User One/
+    assert_select ".post-list li:last-child time[datetime='2026-03-01T00:00:00Z']", "March 1, 2026"
   end
 
   test "a child lists only its own posts, and links to its root" do
@@ -32,7 +32,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_path(topics(:llms))
 
     assert_response :success
-    assert_equal [ "Mine" ], css_select(".topic-posts h3 a").map(&:text)
+    assert_equal [ "Mine" ], css_select(".post-list h3 a").map(&:text)
     assert_select ".topic-parent a[href=?]", "/topics/ai", "AI"
     assert_select ".topic-children", false
   end
@@ -49,13 +49,13 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     get topic_path(topics(:ai))
 
     assert_response :success
-    assert_select ".topic-posts", false
+    assert_select ".post-list", false
     assert_select ".topic-technologies", false
     assert_select "p", "No posts yet."
   end
 
   test "technologies are the ten most linked from the listed posts, ties by name" do
-    popular = Technology.create!(name: "zeta", github_url: "https://github.com/z/zeta")
+    popular = Technology.create!(name: "zeta", github_repo: "z/zeta")
     others = (1..9).map { |number| Technology.create!(name: "tool-#{number}") }
     create_post("One", topics: [ topics(:ai) ], technologies: [ popular, *others, technologies(:rails) ])
     create_post("Two", topics: [ topics(:llms) ], technologies: [ popular ])
@@ -65,7 +65,7 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
 
     # Eleven are linked: zeta twice, then rails and the nine tools once each, of which tool-9 sorts last.
     assert_equal [ "zeta", "rails", *(1..8).map { |number| "tool-#{number}" } ], css_select(".topic-technologies li").map { |item| item.text.strip }
-    assert_select ".topic-technologies a[href='https://github.com/z/zeta'][rel='nofollow ugc']", "zeta"
+    assert_select ".topic-technologies a[href='/technologies/zeta']", "zeta"
   end
 
   test "an unknown topic is a 404" do

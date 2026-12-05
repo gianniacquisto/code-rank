@@ -30,7 +30,7 @@
       <span><%= author_name %></span>
     <% end %>
     <% if @post.published_at %>
-      <%= tag.time l(@post.published_at.to_date, format: "%B %-d, %Y"), datetime: @post.published_at.utc.iso8601 %>
+      <%= date_tag @post.published_at %>
     <% end %>
   </p>
 
@@ -44,8 +44,8 @@
 
   <% if @post.technologies.any? %>
     <ul class="post-technologies">
-      <% @post.technologies.sort_by(&:name).each do |technology| %>
-        <li><%= link_to_if technology.github_url.present?, technology.name, technology.github_url, rel: "nofollow ugc" %></li>
+      <% @post.technologies.sort_by { |technology| technology.name.to_s }.each do |technology| %>
+        <li><%= link_to technology.name, technology_path(technology) %></li>
       <% end %>
     </ul>
   <% end %>

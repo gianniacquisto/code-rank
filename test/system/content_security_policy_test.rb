@@ -10,8 +10,8 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
     assert evaluate_script("typeof window.Turbo === 'object'"), "expected the importmap modules to run"
     execute_script "window.sameDocument = true"
 
-    click_link "Add new technology"
-    assert_current_path new_session_path
+    click_link "rails"
+    assert_selector "h1", text: "rails"
     assert evaluate_script("window.sameDocument === true"), "expected Turbo visits, not full page loads"
     assert evaluate_script(<<~JS), "expected Turbo's nonced progress bar styles to apply"
       [...document.querySelectorAll("style")].some(style => style.textContent.includes("turbo-progress-bar") && style.sheet !== null)
@@ -20,7 +20,7 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
 
     # The button turns Turbo off, so this is a full page load.
     OmniAuth.config.mock_auth[:github] = :invalid_credentials
-    within("main") { click_button "Sign in with GitHub" }
+    within(".nav-auth") { click_button "Sign in with GitHub" }
 
     assert_selector ".flash-alert", text: "GitHub sign-in did not complete. Try again."
     assert_equal "rgb(198, 40, 40)", computed_style(".flash-alert", "color")

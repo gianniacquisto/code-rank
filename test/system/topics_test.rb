@@ -28,7 +28,7 @@ class TopicsSystemTest < ApplicationSystemTestCase
     click_link "AI"
 
     assert_selector "h1", text: "AI"
-    assert_selector ".topic-posts h3 a", text: "Which models we serve"
+    assert_selector ".post-list h3 a", text: "Which models we serve"
     assert_selector ".topic-technologies a", text: "rails"
     take_screenshot
   end
