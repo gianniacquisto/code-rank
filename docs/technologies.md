@@ -43,6 +43,7 @@ Anyone signed in can create a technology, so its name is not public until the si
 | `/technologies/:slug` | 404, except for a viewer who may see it |
 | Related technologies on another technology's page | the line is left out, except for a viewer who may see it |
 | The post form's technology list | offered to a viewer who may see it. The list also keeps what the post has joined |
+| Saving or previewing a post with its id | the id is dropped, unless the user may see it or the post has already joined it. Nothing says that it was |
 | The `[[` menu | offered to a viewer who may see it |
 
 Publishing a post that links it, or marking it reviewed, lists it. It can stop being listed again: an unreviewed one does when no publicly visible post links it any more, because the post was removed, its author suspended or the join unchecked.

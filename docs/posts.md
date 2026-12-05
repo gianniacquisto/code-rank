@@ -94,7 +94,7 @@ The limits exist because there is no render cache: every request pays for the wh
 - Inside inline code, a code block, a diagram or another link they are left as text. A name cannot hold `[`, `]` or a line break, and one that markdown reads as formatting (`__x__`) will not be found.
 - The [export](export.md) and the [MCP server](mcp.md) give the body as markdown, with the links as written.
 
-**Joins.** Saving a post joins it to what its body links, in addition to the technologies and topics picked in the form's fields. Taking a link out of the body removes no join: the author unchecks it. While the link is there, saving adds the join again.
+**Joins.** Saving a post joins it to what its body links, in addition to the technologies and topics picked in the form's fields. A technology picked by id counts only where the author [may see](technologies.md#who-sees-a-technology) it or the post has already joined it. Taking a link out of the body removes no join: the author unchecks it. While the link is there, saving adds the join again.
 
 ## Preview
 

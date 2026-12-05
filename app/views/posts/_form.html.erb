@@ -31,7 +31,7 @@
 
   <div class="form-group">
     <%= form.label :technology_ids, "Technologies" %>
-    <%= form.collection_select :technology_ids, Technology.visible_to(Current.user).or(Technology.where(id: post.technology_ids)).order(:name), :id, :name, {}, multiple: true, size: 10, class: "form-input" %>
+    <%= form.collection_select :technology_ids, Technology.choosable(Current.user, post).order(:name), :id, :name, {}, multiple: true, size: 10, class: "form-input" %>
   </div>
 
   <% topics = Topic.in_tree_order %>

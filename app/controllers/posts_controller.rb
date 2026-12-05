@@ -42,7 +42,7 @@ class PostsController < ApplicationController
     @preview = true
     @markdown = PostMarkdown.new(@post.body)
     # In memory only, on a new record.
-    @post.technologies = Technology.where(id: post_params.fetch(:technology_ids, []) | @markdown.technology_ids).to_a
+    @post.technologies = Technology.where(id: picked_technology_ids | @markdown.technology_ids).to_a
     @post.topics = Topic.where(id: post_params.fetch(:topic_ids, []) | @markdown.topic_ids).to_a
     allow_inline_styles if @markdown.diagram?
     render :show
@@ -66,7 +66,10 @@ class PostsController < ApplicationController
       # What the [[ menu's Create was picked for. The form keeps it when the post does not save.
       @new_technologies = post_params.fetch(:new_technologies, [])
       Post.transaction do
-        @post.assign_attributes(post_params.except(:new_technologies))
+        attributes = post_params.except(:new_technologies)
+        # Only when sent: assigning an empty list would remove the joins.
+        attributes[:technology_ids] = picked_technology_ids if attributes.key?(:technology_ids)
+        @post.assign_attributes(attributes)
         @post.save or raise ActiveRecord::Rollback
         join_linked
         true
@@ -83,6 +86,12 @@ class PostsController < ApplicationController
       end
       @post.technology_ids |= markdown.technology_ids
       @post.topic_ids |= markdown.topic_ids
+    end
+
+    # The technology ids sent that this user may pick for @post. The others are dropped, so a guessed
+    # id neither shows a hidden name nor joins it.
+    def picked_technology_ids
+      Technology.choosable(Current.user, @post).where(id: post_params.fetch(:technology_ids, [])).ids
     end
 
     def post_params

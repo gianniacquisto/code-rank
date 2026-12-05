@@ -118,6 +118,50 @@ class UnlistedTechnologyTest < ActionDispatch::IntegrationTest
     assert_equal [ @quux ], @draft.reload.technologies.to_a
   end
 
+  test "a preview shows no name for a guessed id, only what the body links by name" do
+    login_as @other
+
+    post preview_posts_path, params: { post: { title: "Probe", body: "b", technology_ids: [ *1..500, @quux.id, technologies(:rails).id ] } }
+
+    assert_response :success
+    assert_includes response.body, technology_path(technologies(:rails))
+    assert_not_includes response.body, "Quuxdb"
+    assert_not_includes response.body, technology_path(@quux)
+
+    post preview_posts_path, params: { post: { title: "Named", body: "[[technology:Quuxdb]]" } }
+    assert_includes response.body, technology_path(@quux)
+  end
+
+  test "a rejected save shows no name for a guessed id" do
+    login_as @other
+    mine = @other.posts.create!(title: "Mine")
+
+    post posts_path, params: { post: { title: "", technology_ids: [ @quux.id ] } }
+    assert_response :unprocessable_entity
+    assert_select "select#post_technology_ids option", { text: "Quuxdb", count: 0 }
+
+    patch post_path(mine), params: { post: { title: "", technology_ids: [ @quux.id ] } }
+    assert_response :unprocessable_entity
+    assert_select "select#post_technology_ids option", { text: "Quuxdb", count: 0 }
+    assert_empty mine.reload.technologies
+  end
+
+  test "a save does not join a guessed id, and keeps the rest of what was picked" do
+    login_as @other
+    picked = [ @quux.id, technologies(:rails).id ]
+
+    post posts_path, params: { post: { title: "Mine", technology_ids: picked } }
+    mine = @other.posts.sole
+    assert_equal [ technologies(:rails) ], mine.technologies.to_a
+
+    patch post_path(mine), params: { post: { title: "Mine", technology_ids: picked } }
+    assert_redirected_to post_path(mine)
+    assert_equal [ technologies(:rails) ], mine.reload.technologies.to_a
+
+    get technology_path(@quux)
+    assert_response :not_found
+  end
+
   test "once a post that links it is published it appears everywhere" do
     assert @draft.publish
 

@@ -34,6 +34,10 @@ class Technology < ApplicationRecord
     listed.or(where(id: PostTechnology.where(post_id: user.posts.where.not(status: :removed).select(:id)).select(:technology_id)))
   }
 
+  # What the form of +post+ may offer, and what a request may pick for it, for +user+: what they
+  # may see, and what the post has joined in the database.
+  scope :choosable, ->(user, post) { visible_to(user).or(where(id: PostTechnology.where(post_id: post.id).select(:technology_id))) }
+
   normalizes :github_repo, :homepage_url, with: ->(value) { value.strip.presence }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
