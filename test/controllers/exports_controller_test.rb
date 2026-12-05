@@ -35,6 +35,15 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "web-dev" ], post["topics"]
   end
 
+  test "a post with an upload link exports its body unchanged" do
+    body = "Before.\n\n![diagram](/uploads/2026/0123456789abcdef0123456789abcdef.png)\n\nAfter."
+    @post.update!(body: body)
+
+    get "/export.json"
+
+    assert_equal body, export["posts"].sole["body"]
+  end
+
   test "technologies carry sources with the fetched facts, and outbound links" do
     technologies(:rails).update_columns(github_stars: 57_000, github_etag: "secret-etag", github_fetched_at: Time.utc(2026, 12, 5, 4))
     homegrown = Technology.create!(name: "Homegrown", description: "Ours.")

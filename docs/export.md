@@ -1,6 +1,6 @@
 # The export
 
-`GET /export.json` is the whole public dataset as one JSON document: everything needed to keep the writing, or to move it off this app. It is open to everyone and downloads as `code-rank-export.json`.
+`GET /export.json` is the whole public dataset as one JSON document, for keeping the writing or moving it off this app. It holds text and metadata, not the [uploaded image files](#uploaded-images) a post may show. It is open to everyone and downloads as `code-rank-export.json`.
 
 ```sh
 curl -o code-rank-export.json https://code-rank.com/export.json
@@ -14,7 +14,13 @@ Each post is licensed as its `license` says, today CC BY 4.0. A copy credits it 
 - **Authors:** only those with at least one post in the export.
 - **Technologies and topics:** all of them, reviewed or not, whether or not a post names them.
 
-Nothing else about a user is in it: no email address, avatar, role, suspension, time of accepting the license or sessions. Moderation records are not in it either. A post's body is the author's own markdown, as written, so it holds whatever the author put there. Posts have no uploaded files yet, so the document has none.
+Nothing else about a user is in it: no email address, avatar, role, suspension, time of accepting the license or sessions. Moderation records are not in it either. A post's body is the author's own markdown, as written, so it holds whatever the author put there.
+
+## Uploaded images
+
+A post's body may hold links to [images uploaded](posts.md#images) to this site, such as `![name](/uploads/<year>/<random>.<ext>)`. The export carries the body unchanged, so these addresses stay site-relative: resolve them against the host the export came from, the one in the post's `url`.
+
+The export does not carry the image files. A copy that should keep showing them has to download each one from the site while it is still served there. Moved elsewhere without them, the links are broken. Adding the files to the export later would be an additive field.
 
 ## Layout
 
