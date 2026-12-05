@@ -133,6 +133,62 @@ class PostEditorSystemTest < ApplicationSystemTestCase
     assert_field "Body", with: "plain"
   end
 
+  test "a pick never takes text that was there before the slash" do
+    # The text after the slash, how far the cursor goes into it, and what is typed there.
+    [ [ "The plan", 1 ], [ "Code", 4 ], [ "a list of costs", 1 ] ].each do |line, steps|
+      body_with_cursor_at_start line
+      type "/"
+      assert_selector "[role=listbox]"
+      type(*[ :right ] * steps)
+      assert_no_selector "[role=listbox]"
+      type :enter
+      assert_equal "/#{line}".insert(steps + 1, "\n"), find_field("Body").value
+    end
+
+    # The key right after the cursor moved, before the page has heard of the move.
+    body_with_cursor_at_start "Code"
+    type "/"
+    execute_script <<~JS
+      const body = document.getElementById("post_body")
+      body.setSelectionRange(5, 5)
+      body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
+    JS
+    assert_field "Body", with: "/Code"
+
+    # What is typed after the slash is replaced, and the text behind it stays.
+    body_with_cursor_at_start "The plan"
+    type "/quox", :backspace, :enter
+    assert_field "Body", with: "> The plan"
+
+    # Taking out text that was there ends the menu too.
+    body_with_cursor_at_start "The plan"
+    type "/", :delete
+    assert_no_selector "[role=listbox]"
+    assert_field "Body", with: "/he plan"
+  end
+
+  test "a line or paragraph separator in the body does not stop the menu or Tab" do
+    execute_script <<~JS
+      const body = document.getElementById("post_body")
+      body.value = "one\\u2028two\\u2029three\\n- a\\n- b"
+      body.setSelectionRange(body.value.length, body.value.length)
+    JS
+    type :tab
+    assert_equal "one two three\n- a\n  - b", find_field("Body").value
+    type :enter, "/quo"
+    assert_selector "[role=option]", count: 1, text: "Quote"
+  end
+
+  test "Undo after Tab puts the cursor back, so typing does not replace the line" do
+    type "- a", :enter, "- b", :tab, :tab
+    assert_field "Body", with: "- a\n    - b"
+    undo
+    undo
+    assert_field "Body", with: "- a\n- b"
+    type "c"
+    assert_field "Body", with: "- a\n- bc"
+  end
+
   test "keys are left to an input method while it composes" do
     type "/quo"
     assert_selector "[role=option]", count: 1
@@ -173,6 +229,12 @@ class PostEditorSystemTest < ApplicationSystemTestCase
 
         actions.send_keys(key)
       end.perform
+    end
+
+    def body_with_cursor_at_start(text)
+      fill_in "Body", with: text
+      find_field("Body").click
+      execute_script "document.getElementById('post_body').setSelectionRange(0, 0)"
     end
 
     # The browser's own Undo. The key chord for it differs by platform.

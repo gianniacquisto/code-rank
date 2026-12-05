@@ -24,10 +24,13 @@ const ENTRIES = [
 const LIST_LINE = /^( *)([-*+]|\d{1,9}[.)])(?=[ \t]|$)/
 const THEMATIC_BREAK = /^ *([-*_])( *\1){2,} *$/
 
-// The open menu: { textarea, list, slash, query, matches, active }, or null.
+// The open menu: { textarea, list, slash, head, tail, query, matches, active }, or null.
+// head is the text up to the / and tail the text behind it, both as they were when it opened.
 let menu = null
 // Set by Escape, so that the next Tab leaves the textarea.
 let leaving = false
+// By the text a Tab started from: the lines it rewrote, and where the cursor was.
+const beforeTab = new Map()
 
 // Writes text over from..to the way typing does, so the browser's Undo takes it back.
 export function replaceRange(textarea, from, to, text) {
@@ -65,7 +68,7 @@ function lineEnd(value, position) {
 function codeLines(value) {
   let fence = null
   return value.split("\n").map(line => {
-    const [, quotes, marker, rest] = line.match(/^((?:[ \t]*>)*)[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(`{3,}|~{3,})?(.*)$/)
+    const [, quotes, marker, rest] = line.match(/^((?:[ \t]*>)*)[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?(`{3,}|~{3,})?([^]*)$/)
     const depth = quotes.split(">").length - 1
     // A block opened in a quote ends with the quote.
     if (fence && depth < fence.depth) fence = null
@@ -90,7 +93,9 @@ function open(textarea, slash) {
   if (textarea.value.slice(start, slash).trim() || codeLines(textarea.value)[lineNumber(textarea.value, start)]) return
 
   const list = document.getElementById(textarea.dataset.postEditor)
-  menu = { textarea, list, slash, query: null, matches: [], active: 0 }
+  const head = textarea.value.slice(0, slash + 1)
+  const tail = textarea.value.slice(slash + 1)
+  menu = { textarea, list, slash, head, tail, query: null, matches: [], active: 0 }
   update()
   list.scrollIntoView({ block: "nearest" })
 }
@@ -105,13 +110,15 @@ function close() {
   menu = null
 }
 
-// Follows the text and the cursor. The menu goes once the cursor leaves the typed /query,
-// and hides while nothing matches it.
+// Follows the text and the cursor, and hides while nothing matches the query. A pick replaces
+// the query, so it may only hold what was typed since the menu opened: the menu goes once the
+// text around it changes or the cursor is anywhere but at its end.
 function update() {
-  const { textarea, slash } = menu
+  const { textarea, head, tail } = menu
   const { value, selectionStart: from, selectionEnd: to } = textarea
-  const query = value.slice(slash + 1, from)
-  if (value[slash] !== "/" || from !== to || from <= slash || query.includes("\n") || /^\s/.test(query)) return close()
+  const atEnd = from === to && from >= head.length && value.startsWith(head) && value.slice(from) === tail
+  const query = value.slice(head.length, from)
+  if (!atEnd || query.includes("\n") || /^\s/.test(query)) return close()
   if (query === menu.query) return
 
   menu.query = query
@@ -223,10 +230,23 @@ function indent(textarea, outwards) {
   const text = lines.map((line, index) => changes[index] < 0 ? line.slice(-changes[index]) : " ".repeat(changes[index]) + line).join("\n")
   const total = changes.reduce((sum, change) => sum + change, 0)
 
+  beforeTab.set(value, { rewritten: [from, to], cursor: [selectionStart, selectionEnd] })
   replaceRange(textarea, from, to, text)
   const start = Math.max(from, selectionStart + changes[0])
   textarea.setSelectionRange(start, selectionStart === selectionEnd ? start : Math.max(start, selectionEnd + total))
   return true
+}
+
+// Undo of a Tab leaves the rewritten lines selected, where the next key would replace them.
+// The cursor goes back instead, once the browser has set that selection.
+function restoreCursor(textarea) {
+  const tab = beforeTab.get(textarea.value)
+  if (!tab) return
+
+  setTimeout(() => {
+    const [from, to] = tab.rewritten
+    if (textarea.selectionStart === from && textarea.selectionEnd === to) textarea.setSelectionRange(...tab.cursor)
+  })
 }
 
 document.addEventListener("keydown", event => {
@@ -234,6 +254,9 @@ document.addEventListener("keydown", event => {
   // While an input method composes, its keys are its own.
   if (!textarea.matches?.(BODY) || event.isComposing || event.keyCode === 229) return
   if (["Shift", "Control", "Alt", "Meta"].includes(event.key)) return
+
+  // The cursor may have moved without the page having heard of it yet.
+  if (menu?.textarea === textarea) update()
 
   const escaped = leaving
   leaving = event.key === "Escape"
@@ -264,6 +287,7 @@ document.addEventListener("input", event => {
   if (!textarea.matches?.(BODY)) return
 
   leaving = false
+  if (event.inputType === "historyUndo") restoreCursor(textarea)
   if (menu?.textarea === textarea) update()
   // Only a typed slash opens it, not a pasted one.
   if (!menu && event.inputType === "insertText" && event.data === "/") open(textarea, textarea.selectionStart - 1)
