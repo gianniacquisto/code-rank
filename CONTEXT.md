@@ -29,6 +29,7 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 ### Database at deploy
 - `kamal deploy` runs no database task (Kamal version as locked in `Gemfile.lock`).
 - `bin/docker-entrypoint` runs `./bin/rails db:prepare` at container boot when the container starts the Rails server (see the `CMD` in `Dockerfile`). It covers every database in `config/database.yml`.
+- `db:prepare` seeds only a database it creates. Rows production must get later go in a data migration, as the starting topics did ([docs/posts.md](docs/posts.md#the-starting-topics)).
 - So the schema on the persistent volume changes at container boot, and a failed prepare stops the boot: the `/up` health check never passes and the deploy fails.
 
 ### Architecture

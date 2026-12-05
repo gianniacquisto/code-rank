@@ -41,7 +41,7 @@ Run the remaining commands from the repo root, in that shell.
 
 **Setup and server.**
 
-- `bin/setup` installs the gems, runs `db:prepare` (which seeds the technologies), and starts the server. `bin/setup --skip-server` does the same without starting the server.
+- `bin/setup` installs the gems, runs `db:prepare` (which seeds the technologies and the starting topics), and starts the server. `bin/setup --skip-server` does the same without starting the server.
 - `bin/dev` starts the server on http://localhost:3000.
 
 **Signing in.** GitHub is the only way to sign in. To sign in on your machine you need the id and secret of the development GitHub OAuth app (callback `http://localhost:3000/auth/github/callback`) in `config/credentials/development.yml.enc`, under:

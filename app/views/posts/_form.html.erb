@@ -24,5 +24,17 @@
     <%= form.collection_select :technology_ids, Technology.order(:name), :id, :name, {}, multiple: true, size: 10, class: "form-input" %>
   </div>
 
+  <% topics = Topic.in_tree_order %>
+  <% if topics.any? %>
+    <fieldset class="form-group topic-choices">
+      <legend>Topics</legend>
+      <%= form.collection_check_boxes :topic_ids, topics, :id, :name do |topic| %>
+        <%= topic.label(class: ("topic-child" if topic.object.parent_id)) do %>
+          <%= topic.check_box %> <%= topic.text %>
+        <% end %>
+      <% end %>
+    </fieldset>
+  <% end %>
+
   <%= form.submit post.new_record? ? "Save draft" : "Save", class: "nav-button" %>
 <% end %>

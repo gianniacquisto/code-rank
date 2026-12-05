@@ -1,4 +1,4 @@
-# Populates the database with real open-source technologies.
+# Populates the database with real open-source technologies and the starting topics.
 # Safe to run multiple times — uses find_or_create_by for idempotency.
 # Usage: bin/rails db:seed
 
@@ -69,3 +69,7 @@ TECHNOLOGIES.each do |tech|
 end
 
 puts "Seeded #{TECHNOLOGIES.size} technologies."
+
+Topic.seed!
+
+puts "Seeded the topics in db/topics.yml."

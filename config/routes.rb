@@ -9,6 +9,8 @@ Rails.application.routes.draw do
     resource :publication, only: %i[ new create ]
   end
 
+  resources :topics, only: :show, param: :slug
+
   # Images for posts, see Upload.
   resources :uploads, only: :create
   get "uploads/:year/:name", to: "uploads#show", as: :upload, format: false,
