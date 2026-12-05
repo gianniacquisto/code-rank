@@ -27,7 +27,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists every technology page, which a signed-out visitor gets" do
-    Technology.insert!({ name: "Late" })
+    Technology.insert!({ name: "Late", reviewed: true })
 
     get SITEMAP_PATH
 

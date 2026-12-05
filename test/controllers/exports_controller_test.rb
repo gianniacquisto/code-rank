@@ -49,6 +49,7 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
     technologies(:rails).update_columns(github_stars: 57_000, github_etag: "secret-etag", github_fetched_at: Time.utc(2026, 12, 5, 4))
     homegrown = Technology.create!(name: "Homegrown", description: "Ours.")
     TechnologyLink.create!(from: homegrown, to: technologies(:rails), kind: "based_on")
+    publish(users(:one), "Ours", technologies: [ homegrown ])
 
     get "/export.json"
 

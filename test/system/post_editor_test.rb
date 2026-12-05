@@ -190,7 +190,7 @@ class PostEditorSystemTest < ApplicationSystemTestCase
   end
 
   test "an author links a technology from the [[ menu, previews it and saves" do
-    postgres = Technology.create!(name: "PostgreSQL")
+    postgres = Technology.create!(name: "PostgreSQL", reviewed: true)
     type "We store it in [[postg"
     assert_selector "[role=listbox] [role=option]", count: 1, text: "PostgreSQL"
     assert_selector "[role=option]", text: "technology"

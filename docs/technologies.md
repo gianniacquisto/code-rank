@@ -27,11 +27,28 @@ When `github_repo` changes, the fetched columns are cleared, so one repository's
 When what is typed after `[[` matches no technology, the [menu](posts.md#writing) also offers `Create "<name>" (unreviewed)`. Picking it writes `[[technology:<name>]]` and adds the name to the form as a hidden `post[new_technologies][]` field. Nothing exists yet. Saving the post creates, with `reviewed` off and no repository, those names that were picked and that the body still links:
 
 - A link that was only typed creates nothing, and neither does a picked name whose link was deleted or sits in code.
-- A name that already resolves to a technology, in any case, links that one.
+- A name that already resolves to a technology, in any case, links that one, also one the author [could not see](#who-sees-a-technology).
 - At most 3 are created per save, the first 3 in body order, and none with a name over 60 characters. The rest stay plain text, and the choice is not kept after a save: pick Create again.
 - A post that does not save creates nothing, and neither does a preview, which shows such a link as plain text. A form that comes back with errors keeps the choices.
 
 The created technology is joined to the post like any [linked one](posts.md#links-to-technologies-and-topics), and stays when the link or the post goes.
+
+## Who sees a technology
+
+Anyone signed in can create a technology, so its name is not public until the site has a reason to show it. A technology is **listed** when it is reviewed, or a [publicly visible](posts.md#status-and-who-sees-and-does-what) post links it (the `Technology.listed` scope). A listed one is on every public surface. One that is not listed is on none, and a viewer sees it only when they are an admin, or a post they wrote that is not removed links it (`Technology.visible_to`).
+
+| Surface | A technology that is not listed |
+| --- | --- |
+| `/technologies`, the sitemap, the [export](export.md), the [MCP server](mcp.md) | left out for everyone, admins included. The export and MCP also leave out the `links` entries that point at it, and MCP answers a lookup as not found |
+| `/technologies/:slug` | 404, except for a viewer who may see it |
+| Related technologies on another technology's page | the line is left out, except for a viewer who may see it |
+| The post form's technology list | offered to a viewer who may see it. The list also keeps what the post has joined |
+| Saving or previewing a post with its id | the id is dropped, unless the user may see it or the post has already joined it. Nothing says that it was |
+| The `[[` menu | offered to a viewer who may see it |
+
+Publishing a post that links it, or marking it reviewed, lists it. It can stop being listed again: an unreviewed one does when no publicly visible post links it any more, because the post was removed, its author suspended or the join unchecked.
+
+The name still counts as taken. Someone who cannot see it gets the `Create` offer in the `[[` menu, and picking it creates no row: the post joins the existing technology, whatever the case of the name, and its author may see it from then on. A `[[technology:Name]]` link in a post body resolves to it as to any other, for whoever reads that body.
 
 ## Links between technologies
 
@@ -39,10 +56,10 @@ The created technology is joined to the post like any [linked one](posts.md#link
 
 ## Pages
 
-Both are open to everyone. Only the list leaves anything out: a technology it does not show still has its page, is in the sitemap, the [export](export.md) and the post form's list, and is offered by the `[[` menu.
+Both are open to everyone, for the technologies they [may see](#who-sees-a-technology). The page of an unreviewed technology, listed or not, asks search engines not to index it (`<meta name="robots" content="noindex">`).
 
-- `/technologies` lists every reviewed technology, and an unreviewed one once a publicly visible post links it, each with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
-- `/technologies/:slug` shows the description, or GitHub's labelled "from GitHub, as of <date>" when there is no local one; the homepage; for a technology with a repository, the link and, once fetched, the stars, an "archived on GitHub" badge, the last push, the license and the language with their date; the linked technologies; the topics of the posts that link it; and those posts, newest first publish first.
+- `/technologies` lists every listed technology, each with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
+- `/technologies/:slug` shows the description, or GitHub's labelled "from GitHub, as of <date>" when there is no local one; the homepage; for a technology with a repository, the link and, once fetched, the stars, an "archived on GitHub" badge, the last push, the license and the language with their date; the linked technologies the viewer may see; the topics of the posts that link it; and those posts, newest first publish first.
 
 Posts and the counts and topics taken from them follow the [publicly visible](posts.md#status-and-who-sees-and-does-what) rule.
 

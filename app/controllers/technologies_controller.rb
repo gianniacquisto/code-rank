@@ -7,17 +7,21 @@ class TechnologiesController < ApplicationController
   def index
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : "name"
     @post_counts = Technology.public_post_counts
-    # Anyone signed in can create one, so unreviewed it is listed only with a public post.
-    listed = Technology.all.select { |technology| technology.reviewed? || @post_counts.key?(technology.id) }
-    @technologies = sorted(listed.sort_by { |technology| [ technology.name.to_s.downcase, technology.id ] })
+    @technologies = sorted(Technology.listed.sort_by { |technology| [ technology.name.to_s.downcase, technology.id ] })
   end
 
   def show
     @technology = Technology.find_by_param!(params[:slug])
+    # The action is open to everyone, so nothing has resumed the session yet.
+    authenticated?
+    raise ActiveRecord::RecordNotFound unless @technology.visible_to?(Current.user)
+
     posts = @technology.public_posts
     @posts = posts.for_listing
     @topics = Topic.where(id: PostTopic.where(post_id: posts.select(:id)).select(:topic_id)).in_name_order
-    @links = TechnologyLink.where(from: @technology).or(TechnologyLink.where(to: @technology)).includes(:from, :to).order(:id)
+    @links = TechnologyLink.where(from: @technology).or(TechnologyLink.where(to: @technology)).includes(:from, :to).order(:id).to_a
+    seen = Technology.visible_to(Current.user).where(id: @links.flat_map { |link| [ link.from_id, link.to_id ] }).ids.to_set
+    @links.select! { |link| seen.include?(link.from_id) && seen.include?(link.to_id) }
   end
 
   private

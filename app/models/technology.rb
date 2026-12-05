@@ -21,6 +21,23 @@ class Technology < ApplicationRecord
       .group(:id).order(Arel.sql("COUNT(*) DESC"), :name).limit(limit)
   }
 
+  # What everyone may see, on every public surface: reviewed, or linked by a publicly visible post.
+  # Anyone signed in can create a technology, so its name is not public before one of the two.
+  scope :listed, -> { where(reviewed: true).or(where(id: PostTechnology.where(post_id: Post.publicly_visible.select(:id)).select(:technology_id))) }
+
+  # What +user+ (nil for a visitor) may see: the listed ones, those a post of theirs that is not
+  # removed links, and all of them for an admin.
+  scope :visible_to, ->(user) {
+    next all if user&.admin?
+    next listed unless user
+
+    listed.or(where(id: PostTechnology.where(post_id: user.posts.where.not(status: :removed).select(:id)).select(:technology_id)))
+  }
+
+  # What the form of +post+ may offer, and what a request may pick for it, for +user+: what they
+  # may see, and what the post has joined in the database.
+  scope :choosable, ->(user, post) { visible_to(user).or(where(id: PostTechnology.where(post_id: post.id).select(:technology_id))) }
+
   normalizes :github_repo, :homepage_url, with: ->(value) { value.strip.presence }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
@@ -58,6 +75,11 @@ class Technology < ApplicationRecord
   # The address of a row, see find_by_param!.
   def self.param_for(id, slug)
     slug.presence || id && "technology-#{id}"
+  end
+
+  # visible_to for a single technology.
+  def visible_to?(user)
+    self.class.visible_to(user).exists?(id)
   end
 
   def to_param
