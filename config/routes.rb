@@ -30,6 +30,8 @@ Rails.application.routes.draw do
   resources :technologies, only: %i[ index show ], param: :slug
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
+  get "license" => "licenses#show", as: :license
+
   get "sitemap/sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
   get "export.json", to: "exports#show", as: :export, format: false
 

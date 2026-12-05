@@ -4,6 +4,7 @@
 <div class="post">
   <h1>Publish "<%= @post.title %>"</h1>
   <p>Publishing is immediate: anyone can read the post.</p>
+  <p>Your post is published under <%= link_to license[:name], license[:url] %>. <%= link_to "How licences work on Code Rank.", license_path %></p>
 
   <%= form_with url: post_publication_path(@post), class: "modern-form", data: { turbo: false } do %>
     <%= render "posts/errors", post: @post %>

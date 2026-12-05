@@ -24,6 +24,14 @@ class HomeSystemTest < ApplicationSystemTestCase
     assert_selector ".post-list h3 a", text: "How we deploy"
   end
 
+  test "a guest reaches the licences from the footer" do
+    visit root_path
+    within("footer") { click_link "Licences" }
+
+    assert_selector "h1", text: "Licences"
+    take_screenshot
+  end
+
   test "the nav and home page fit a 375px screen, signed in too" do
     # Headless Chrome keeps its window wider than 375px, so the viewport is emulated.
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 375, height: 800, deviceScaleFactor: 1, mobile: false)
