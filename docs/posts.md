@@ -39,7 +39,7 @@ Anyone signed in publishes at once, so admins act afterwards. `/admin` lists the
 | Suspend | a user who is not an admin and not yourself | `users.suspended_at` set, all their sessions deleted | required |
 | Unsuspend | a suspended user | `users.suspended_at` cleared | optional |
 
-A suspended user cannot sign in. Their posts keep their status, so a draft stays a draft and a removed post stays removed; they are hidden from everyone but admins through `users.suspended_at`, and unsuspending brings them back as they were. Technologies they added and stars they gave stay.
+A suspended user cannot sign in. Their posts keep their status, so a draft stays a draft and a removed post stays removed; they are hidden from everyone but admins through `users.suspended_at`, and unsuspending brings them back as they were. Their [uploaded images](#images) are hidden and come back the same way. Removing a post leaves its images readable. Technologies they added and stars they gave stay.
 
 The sitemap may be cached for an hour, so a hidden post's address can stay listed there that long. The post page itself answers 404 at once.
 
@@ -53,7 +53,7 @@ The body stays markdown in the database and is rendered on each request: CommonM
 
 - Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes. Diagrams are drawn afterwards and have their own rule, below.
 - Every link carries `rel="nofollow ugc"`, as do the links to the author and the technologies.
-- Only images served by this site are shown. An image elsewhere becomes a link to it.
+- Only images served by this site are shown, which includes [uploaded ones](#images). An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
 - A body is shown as its source, not as markdown, when rendering it would cost too much:
@@ -62,6 +62,34 @@ The body stays markdown in the database and is rendered on each request: CommonM
   - the HTML it renders to is over 500,000 bytes or holds more than 20,000 `<`, so roughly 10,000 elements (short table rows are padded to the header's width and footnote references multiply, so a few kilobytes can become megabytes).
 
 The limits exist because there is no render cache: every request pays for the whole render. A new step in the rendering has to stay linear in the size of the body.
+
+## Images
+
+A signed-in user adds an image with the file input on the post form. It uploads at once and writes `![name](/uploads/...)` into the body, at the cursor, or at the end when the body has not been clicked into. The upload stays even if the post is never saved.
+
+### What is accepted
+
+PNG, WebP and SVG, up to 2 MB a file and 50 MB per user in total. There is no way to delete an upload yet, so the total only grows. The type is read from the bytes, never from the file's name or the type the browser sends: PNG and WebP by their signature, SVG by parsing it as XML with an `svg` root in the SVG namespace. PNG and WebP files are not decoded or re-encoded, so their metadata stays.
+
+An SVG is refused, never cleaned, when it holds any of:
+
+- a `script` or `foreignObject` element, or any HTML element;
+- an attribute starting `on`, an `href` (under any prefix) that is not a `#fragment` in the same file, `xml:base`, or an animation that writes to a link or a handler;
+- a processing instruction other than the XML declaration, such as `xml-stylesheet`;
+- DTD declarations (`<!ENTITY`, `<!ATTLIST` and the like; a doctype without them is fine);
+- an encoding other than UTF-8, or an undeclared namespace prefix.
+
+So an SVG that links out, embeds a `data:` image or draws its labels as HTML (some diagram tools do by default) has to be exported without those, or as PNG.
+
+### Where they live and how they are served
+
+Each file is a plain file at `storage/uploads/<year>/<random>.<ext>`, on the persistent volume in production, and is served at `/uploads/<year>/<random>.<ext>`. That address is what post bodies hold, so it has to keep working. The `uploads` table records the owner, path, size and type; there are no Active Storage records. A backup of the site needs `storage/uploads` as well as the database.
+
+Anyone with the address can read an upload, a draft's included, unless its owner is suspended: then only admins can. An upload is not tied to a post, which is why removing a post does not hide its images.
+
+Every upload is served with `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'`, `X-Content-Type-Options: nosniff` and `Content-Disposition: inline`, so one opened directly runs no script and loads nothing, whatever got onto the volume. `Cache-Control` is `private, max-age=86400`: no shared cache keeps a copy, but a browser that has seen an image may go on showing it for a day after it is hidden.
+
+kamal-proxy refuses any request body over 3 MB (`proxy.buffering.max_request_body` in `config/deploy.yml`), so a much too large file never reaches the app.
 
 ## Diagrams and the Content Security Policy
 

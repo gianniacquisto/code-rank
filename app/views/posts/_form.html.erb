@@ -17,6 +17,8 @@
     <%= form.text_area :body, class: "form-input post-source", rows: 20 %>
   </div>
 
+  <%= render "posts/image_upload" %>
+
   <div class="form-group">
     <%= form.label :technology_ids, "Technologies" %>
     <%= form.collection_select :technology_ids, Technology.order(:name), :id, :name, {}, multiple: true, size: 10, class: "form-input" %>

@@ -9,6 +9,8 @@ class User < ApplicationRecord
   has_many :identities, dependent: :destroy
   has_many :sessions, dependent: :destroy
   has_many :stars, dependent: :destroy
+  # Nothing deletes uploads yet, and a file keeps its owner.
+  has_many :uploads, dependent: :restrict_with_error
   has_many :technologies, through: :stars
   # An admin who has acted cannot be deleted: the log names them.
   has_many :moderation_actions, class_name: "ModerationEvent", foreign_key: :actor_id, inverse_of: :actor, dependent: :restrict_with_error

@@ -30,6 +30,7 @@ Rails.application.configure do
 
   # Store uploaded files on the local file system in a temporary directory.
   config.active_storage.service = :test
+  config.x.uploads_root = Rails.root.join("tmp/storage/uploads")
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr

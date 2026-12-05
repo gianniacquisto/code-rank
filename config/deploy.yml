@@ -24,6 +24,10 @@ proxy:
     healthcheck:
         path: /up
         timeout: 30
+    # No request needs more than an image upload (2 MB, see app/models/upload.rb)
+    # with its multipart wrapping. A larger body is refused before it reaches the app.
+    buffering:
+        max_request_body: 3_000_000
 
 # Credentials for your image host.
 registry:
