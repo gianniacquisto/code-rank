@@ -6,7 +6,7 @@ I am building this site in open source in order to demystify building a website/
 
 ## What this is
 
-Code Rank is a Ruby on Rails 8 app. The product brief, what the site is becoming and why, is in [docs/vision.md](docs/vision.md). How posts behave, are rendered and draw diagrams is in [docs/posts.md](docs/posts.md). What a technology is and how its GitHub facts are fetched is in [docs/technologies.md](docs/technologies.md).
+Code Rank is a Ruby on Rails 8 app. The product brief, what the site is becoming and why, is in [docs/vision.md](docs/vision.md). How posts behave, are rendered and draw diagrams is in [docs/posts.md](docs/posts.md). What a technology is and how its GitHub facts are fetched is in [docs/technologies.md](docs/technologies.md). The whole public dataset downloads as JSON from `/export.json`, described in [docs/export.md](docs/export.md).
 
 ## Run it locally
 
