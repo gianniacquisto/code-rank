@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -19,6 +19,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_090000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "uid"], name: "index_identities_on_provider_and_uid", unique: true
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "moderation_events", force: :cascade do |t|
+    t.integer "actor_id", null: false
+    t.string "action", null: false
+    t.string "target_type", null: false
+    t.integer "target_id", null: false
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.index ["actor_id"], name: "index_moderation_events_on_actor_id"
+    t.index ["target_type", "target_id"], name: "index_moderation_events_on_target"
   end
 
   create_table "post_technologies", force: :cascade do |t|
@@ -84,10 +95,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_090000) do
     t.string "role", default: "member", null: false
     t.datetime "accepted_license_at"
     t.string "accepted_license"
+    t.datetime "suspended_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   add_foreign_key "identities", "users"
+  add_foreign_key "moderation_events", "users", column: "actor_id"
   add_foreign_key "post_technologies", "posts"
   add_foreign_key "post_technologies", "technologies"
   add_foreign_key "posts", "users", column: "author_id"

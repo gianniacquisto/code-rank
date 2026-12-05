@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include Moderatable
+
   # Kept in the database until production has backups (COD-59).
   self.ignored_columns = %w[password_digest adminFlag]
 
@@ -8,10 +10,45 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :stars, dependent: :destroy
   has_many :technologies, through: :stars
+  # An admin who has acted cannot be deleted: the log names them.
+  has_many :moderation_actions, class_name: "ModerationEvent", foreign_key: :actor_id, inverse_of: :actor, dependent: :restrict_with_error
 
   enum :role, { member: "member", admin: "admin" }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  def suspended?
+    suspended_at.present?
+  end
+
+  # Ends every session and hides the posts, see Post.publicly_visible. The posts themselves are not touched.
+  def suspend(by:, reason:)
+    moderate("suspend_user", by: by, reason: reason, refusal: -> { suspension_refusal(by) }) do
+      sessions.destroy_all
+      update_columns(suspended_at: Time.current, updated_at: Time.current)
+    end
+  end
+
+  def unsuspend(by:, reason: nil)
+    moderate("unsuspend_user", by: by, reason: reason, refusal: -> { "This user is not suspended." unless suspended? }) do
+      update_columns(suspended_at: nil, updated_at: Time.current)
+    end
+  end
+
+  # Why +by+ cannot suspend this user now, or nil.
+  def suspension_refusal(by)
+    if self == by
+      "You cannot suspend yourself."
+    elsif admin?
+      "An admin cannot be suspended."
+    elsif suspended?
+      "This user is already suspended."
+    end
+  end
+
+  def display_name
+    name.presence || username.presence || "Unnamed author"
+  end
 
   # Younger accounts are limited in how many posts they publish a day.
   def new_account?

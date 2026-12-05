@@ -51,3 +51,9 @@ module ActiveSupport
     end
   end
 end
+
+module AdminTestHelpers
+  def create_admin(uid: "9000", username: "the-admin")
+    User.create!(role: "admin", username: username).tap { |admin| admin.identities.create!(provider: "github", uid: uid) }
+  end
+end

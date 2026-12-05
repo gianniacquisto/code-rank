@@ -9,15 +9,19 @@
 <% end %>
 
 <article class="post">
-  <% unless @post.published? %>
-    <p class="post-status"><%= @post.draft? ? "Draft: visible to its author and admins." : "Removed: visible to admins only." %></p>
+  <% if @post.removed? %>
+    <p class="post-status">Removed: visible to admins only.</p>
+  <% elsif @post.author.suspended? %>
+    <p class="post-status">Hidden: the author is suspended. Visible to admins only.</p>
+  <% elsif @post.draft? %>
+    <p class="post-status">Draft: visible to its author and admins.</p>
   <% end %>
 
   <h1><%= @post.title %></h1>
   <%= tag.p(@post.summary, class: "post-summary") if @post.summary.present? %>
 
   <% author = @post.author %>
-  <% author_name = author.name.presence || author.username.presence || "Unnamed author" %>
+  <% author_name = author.display_name %>
   <p class="post-author">
     <%= image_tag(author.avatar_url, alt: "", width: 32, height: 32) if author.avatar_url.present? %>
     <% if author.username.present? %>
@@ -42,6 +46,17 @@
     <p class="post-actions">
       <%= link_to "Edit", edit_post_path(@post) %>
       <%= link_to "Publish", new_post_publication_path(@post) if @post.draft? && @post.authored_by?(Current.user) %>
+    </p>
+  <% end %>
+
+  <% if Current.user&.admin? %>
+    <p class="post-actions">
+      <%= link_to(@post.removed? ? "Restore post" : "Remove post", admin_post_removal_path(@post)) unless @post.draft? %>
+      <% if author.suspended? %>
+        <%= link_to "Unsuspend author", admin_user_suspension_path(author) %>
+      <% elsif !author.suspension_refusal(Current.user) %>
+        <%= link_to "Suspend author", admin_user_suspension_path(author) %>
+      <% end %>
     </p>
   <% end %>
 

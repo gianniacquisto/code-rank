@@ -128,6 +128,33 @@ class PostTest < ActiveSupport::TestCase
     assert_equal [ false, true, false, false ], [ @author, admin, other, nil ].map { |user| post.editable_by?(user) }
   end
 
+  test "publicly_visible is published posts whose author is not suspended, and agrees with visible_to?" do
+    shown = create_post(title: "Shown")
+    assert shown.publish
+    draft = create_post(title: "Draft")
+    removed = create_post(title: "Removed")
+    assert removed.publish
+    removed.removed!
+    hidden = users(:two).posts.create!(title: "Hidden", body: "b")
+    assert hidden.publish
+    users(:two).update!(suspended_at: Time.current)
+
+    assert_equal [ shown ], Post.publicly_visible.to_a
+    assert_equal [ true, false, false, false ], [ shown, draft, removed, hidden ].map { |post| post.reload.visible_to?(nil) }
+  end
+
+  test "a moderation event cannot be changed or deleted" do
+    admin = User.create!(role: "admin")
+    post = create_post
+    assert post.publish
+    assert post.remove(by: admin, reason: "Spam.")
+    event = ModerationEvent.sole
+
+    assert_raises(ActiveRecord::ReadOnlyRecord) { event.update!(reason: "Other.") }
+    assert_raises(ActiveRecord::ReadOnlyRecord) { event.destroy }
+    assert_equal "Spam.", ModerationEvent.sole.reason
+  end
+
   private
     def create_post(title: "A title", body: "Some prose.", **attributes)
       @author.posts.create!(title: title, body: body, **attributes)

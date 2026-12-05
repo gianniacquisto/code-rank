@@ -1,5 +1,7 @@
 # What a practitioner writes about something they built: markdown in a text column.
 class Post < ApplicationRecord
+  include Moderatable
+
   # What a new post is licensed under, and what the author agrees to on publishing.
   LICENSE = "CC-BY-4.0"
   # Every value posts.license can hold, as the pages name and link it.
@@ -15,6 +17,10 @@ class Post < ApplicationRecord
   enum :status, { draft: "draft", published: "published", removed: "removed" }
 
   normalizes :title, :summary, with: ->(text) { text.squish }
+
+  # What everyone may see: the one rule for pages, the sitemap and later listings, MCP and export.
+  # publicly_visible? is the same rule for a single post.
+  scope :publicly_visible, -> { published.where(author_id: User.where(suspended_at: nil)) }
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :summary, length: { maximum: 1000 }
@@ -45,8 +51,25 @@ class Post < ApplicationRecord
     end
   end
 
+  # Only an admin's step, as is restore. published_at stays.
+  def remove(by:, reason:)
+    moderate("remove_post", by: by, reason: reason, refusal: -> { "Only a published post can be removed." unless published? }) do
+      update(status: :removed)
+    end
+  end
+
+  def restore(by:, reason: nil)
+    moderate("restore_post", by: by, reason: reason, refusal: -> { "Only a removed post can be restored." unless removed? }) do
+      update(status: :published)
+    end
+  end
+
+  def publicly_visible?
+    published? && !author.suspended?
+  end
+
   def visible_to?(user)
-    published? || !!user&.admin? || (draft? && authored_by?(user))
+    publicly_visible? || !!user&.admin? || (draft? && authored_by?(user))
   end
 
   def editable_by?(user)

@@ -1,0 +1,24 @@
+<div class="admin-table">
+  <table>
+    <thead>
+      <tr><th>User</th><th>Signed up</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      <% users.each do |user| %>
+        <tr>
+          <td><%= user.display_name %><%= " (#{user.username})" if user.username.present? %></td>
+          <td><%= l(user.created_at.to_date, format: "%B %-d, %Y") %></td>
+          <td>
+            <% if user.suspended? %>
+              <%= link_to "Unsuspend", admin_user_suspension_path(user) %>
+            <% elsif user.admin? %>
+              Admin
+            <% else %>
+              <%= link_to "Suspend", admin_user_suspension_path(user) %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
