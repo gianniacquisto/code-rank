@@ -6,7 +6,8 @@
 // the live editor and its slash menu. Changed here: an ES module for Turbo; only the
 // blocks Code Rank's renderer draws; "Mermaid diagram" and "Image..." in the menu,
 // which stays shut in code; an insert for image_upload.js; the cursor kept while
-// the focus is elsewhere; several lines inserted at once; no inline style attributes.
+// the focus is elsewhere; deleting, replacing, copying and dragging done on the
+// markdown rather than by the browser; no inline style attributes.
 //
 // One editable surface holding a post's plain markdown. Every line is styled as the
 // page it makes (headings large, bold bold, bullets as bullets) with its markers
@@ -255,8 +256,39 @@ Live.prototype.selection = function () {
   var backward = !sel.isCollapsed && sel.focusNode === range.startContainer &&
     sel.focusOffset === range.startOffset &&
     !(sel.anchorNode === range.startContainer && sel.anchorOffset === range.startOffset);
-  return { start: start, end: start + range.toString().length, backward: backward };
+  var end = start + range.toString().length;
+  if (!this.composing && end > start && this.lineIndex(start) !== this.lineIndex(end)) {
+    start = this.reach(start);
+    end = this.reach(end);
+  }
+  return { start: start, end: end, backward: backward };
 };
+
+// The browser's selection stops at the text it draws, so across lines (Select
+// All, a drag over whole lines) it leaves out the markers hidden at a line's
+// edge. An end with only those between it and the edge moves to the edge.
+Live.prototype.reach = function (offset) {
+  if (offset > this.text.length) return offset;
+  var line = this.lineBounds(offset);
+  var row = this.root.children[this.lineIndex(offset)];
+  if (!row) return offset;
+  if (hiddenText(row, 0, offset - line.from)) return line.from;
+  if (hiddenText(row, offset - line.from, line.to - line.from)) return line.to;
+  return offset;
+};
+
+// True when none of a line's characters from..to is drawn.
+function hiddenText(row, from, to) {
+  var walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  var seen = 0;
+  var node;
+  while (seen < to && (node = walker.nextNode())) {
+    var next = seen + node.nodeValue.length;
+    if (next > from && node.parentNode.getClientRects().length) return false;
+    seen = next;
+  }
+  return true;
+}
 
 // A position that sits exactly between two text nodes belongs to the later
 // one: the cursor after a line's trailing newline is the start of the next
@@ -315,6 +347,7 @@ Live.prototype.set = function (text, selection, away) {
   }
   this.caret = selection;
   this.render(away ? null : selection);
+  if (!away) this.reveal();
 };
 
 Live.prototype.travel = function (step) {
@@ -325,6 +358,31 @@ Live.prototype.travel = function (step) {
   this.text = state.text;
   this.sync();
   this.render({ start: state.start, end: state.end });
+  this.reveal();
+};
+
+// Where the cursor is drawn. A cursor on an empty line has no box of its own,
+// so the line's is borrowed. Null without a cursor.
+function caretRect() {
+  var sel = window.getSelection();
+  if (!sel.focusNode) return null;
+  var range = document.createRange();
+  range.setStart(sel.focusNode, sel.focusOffset);
+  var rect = range.getBoundingClientRect();
+  if (rect.height) return rect;
+  var node = sel.focusNode;
+  var el = node.nodeType === 1 ? node : node.parentNode;
+  var box = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+  return box && box.height ? { left: box.left, top: box.top, bottom: box.bottom } : rect;
+}
+
+// The browser scrolls to the cursor only after an edit of its own.
+Live.prototype.reveal = function () {
+  var rect = caretRect();
+  if (!rect) return;
+  var margin = 24;
+  if (rect.bottom > window.innerHeight) window.scrollBy(0, rect.bottom - window.innerHeight + margin);
+  else if (rect.top < 0) window.scrollBy(0, rect.top - margin);
 };
 
 Live.prototype.replace = function (start, end, insert, caretAt) {
@@ -352,7 +410,7 @@ Live.prototype.toggleTask = function (event) {
 };
 
 Live.prototype.lineBounds = function (offset) {
-  var from = this.text.lastIndexOf('\n', offset - 1) + 1;
+  var from = offset > 0 ? this.text.lastIndexOf('\n', offset - 1) + 1 : 0;
   var to = this.text.indexOf('\n', offset);
   return { from: from, to: to === -1 ? this.text.length : to };
 };
@@ -361,28 +419,27 @@ Live.prototype.bind = function () {
   var self = this;
   var root = this.root;
 
-  root.addEventListener('compositionstart', function () { self.composing = true; });
-  root.addEventListener('compositionend', function () {
+  root.addEventListener('compositionstart', function () {
+    self.composing = true;
+    var selection = self.chosen();
+    self.composedOver = selection && selection.start !== selection.end ? selection : null;
+  });
+  root.addEventListener('compositionend', function (event) {
     self.composing = false;
-    self.changed();
+    // A composition cannot be refused, and over a selection the browser has
+    // taken hidden markers with it: redo it on the text.
+    var over = self.composedOver;
+    self.composedOver = null;
+    if (over) self.replace(over.start, over.end, event.data);
+    else self.changed();
   });
 
-  root.addEventListener('beforeinput', function (event) {
-    if (event.inputType === 'historyUndo') {
-      event.preventDefault();
-      self.travel(-1);
-    } else if (event.inputType === 'historyRedo') {
-      event.preventDefault();
-      self.travel(1);
-    } else if (event.inputType === 'insertText' && event.data && event.data.indexOf('\n') >= 0) {
-      // Several lines in one insertion (dictation, a text expander): the browser
-      // would wrap them in elements, and the text read back would lose the breaks.
-      var selection = self.selection();
-      if (!selection) return;
-      event.preventDefault();
-      self.replace(selection.start, selection.end, event.data.replace(/\r\n?/g, '\n'));
-    }
-  });
+  root.addEventListener('beforeinput', function (event) { self.edit(event); });
+  root.addEventListener('copy', function (event) { self.copy(event); });
+  root.addEventListener('cut', function (event) { self.cut(event); });
+  root.addEventListener('dragstart', function (event) { self.dragStart(event); });
+  root.addEventListener('drop', function (event) { self.drop(event); });
+  root.addEventListener('dragend', function () { self.dragEnd(); });
 
   root.addEventListener('input', function (event) {
     if (self.composing || event.isComposing) return;
@@ -459,6 +516,163 @@ Live.prototype.follow = function () {
   if (!selection) return;
   var caret = selection.backward ? selection.start : selection.end;
   if (this.lineIndex(caret) !== this.activeLine) this.render(selection);
+};
+
+// MARK: - Edits
+//
+// Off the caret's line the markers are hidden, and the browser's own editing and
+// copying leave them out or take them along. So whatever removes, replaces, moves
+// or copies text is done on the markdown by offsets and drawn. Only typing at a
+// bare cursor stays the browser's, which also gives its menus an Undo to ask for.
+
+// The offset in the text of a position in the editor.
+function offsetOf(root, node, offset) {
+  var range = document.createRange();
+  range.selectNodeContents(root);
+  range.setEnd(node, offset);
+  return range.toString().length;
+}
+
+// The selection kept inside the text: the editor draws one newline more.
+Live.prototype.chosen = function () {
+  var selection = this.selection();
+  if (!selection) return null;
+  selection.start = Math.min(selection.start, this.text.length);
+  selection.end = Math.min(selection.end, this.text.length);
+  return selection;
+};
+
+// What an edit replaces: the selection; with a bare cursor, the browser's range
+// for it (a word, a character) as long as that stays in the cursor's line, which
+// shows all its markers.
+Live.prototype.target = function (event, selection) {
+  if (selection.start !== selection.end) return selection;
+  var range = event.getTargetRanges()[0];
+  if (!range || !this.root.contains(range.startContainer)) return selection;
+  var start = offsetOf(this.root, range.startContainer, range.startOffset);
+  var end = offsetOf(this.root, range.endContainer, range.endOffset);
+  var line = this.lineBounds(selection.start);
+  return start >= line.from && end <= line.to ? { start: start, end: end } : selection;
+};
+
+Live.prototype.edit = function (event) {
+  var type = event.inputType;
+  // A composition's own steps are left to it (Safari lets them be refused).
+  if (!event.cancelable || this.composing || /Composition/.test(type)) return;
+  if (type === 'insertText' && this.typing(event)) return;
+  event.preventDefault();
+  if (type === 'historyUndo') return this.travel(-1);
+  if (type === 'historyRedo') return this.travel(1);
+  // A drag that moved the selection out of the editor.
+  if (type === 'deleteByDrag') {
+    var moved = this.dragged;
+    this.dragEnd();
+    if (moved) this.step(moved.start, moved.end, '');
+    return;
+  }
+  var selection = this.chosen();
+  if (!selection) return;
+  var range = this.target(event, selection);
+  var insert = '';
+  if (type.indexOf('insert') === 0) {
+    insert = type === 'insertLineBreak' || type === 'insertParagraph' ? '\n'
+      : event.data || (event.dataTransfer && event.dataTransfer.getData('text/plain'));
+    if (!insert) return;
+    insert = insert.replace(/\r\n?/g, '\n');
+  } else if (type.indexOf('delete') !== 0) {
+    return;
+  } else if (range.start === range.end) {
+    // At a line break the break alone goes.
+    range = /Forward$/.test(type)
+      ? { start: range.start, end: Math.min(range.start + 1, this.text.length) }
+      : { start: Math.max(range.start - 1, 0), end: range.start };
+    if (range.start === range.end) return;
+  }
+  this.replace(range.start, range.end, insert);
+  this.menuInput({ inputType: type, data: event.data });
+};
+
+// True for text typed at a bare cursor, which replaces nothing. Several lines in
+// one insertion (dictation, a text expander) are not: the browser would wrap them
+// in elements, and the text read back would lose the breaks.
+Live.prototype.typing = function (event) {
+  var selection = this.selection();
+  var range = event.getTargetRanges()[0];
+  return !!selection && selection.start === selection.end && (!range || range.collapsed) &&
+    !!event.data && !/[\r\n]/.test(event.data);
+};
+
+// A replacement that is one undo step.
+Live.prototype.step = function (start, end, insert) {
+  this.history[this.position].at = 0;
+  this.replace(start, end, insert);
+  this.history[this.position].at = 0;
+};
+
+// The clipboard gets the markdown, not the page it is drawn as. Answers what
+// was copied, or null.
+Live.prototype.copy = function (event) {
+  var selection = this.chosen();
+  if (!selection || selection.start === selection.end) return null;
+  event.preventDefault();
+  event.clipboardData.setData('text/plain', this.text.slice(selection.start, selection.end));
+  return selection;
+};
+
+Live.prototype.cut = function (event) {
+  var selection = this.copy(event);
+  if (!selection) return;
+  this.step(selection.start, selection.end, '');
+  this.menuInput({ inputType: 'deleteByCut' });
+};
+
+// A dragged selection carries its markdown, and only that.
+Live.prototype.dragStart = function (event) {
+  var selection = this.chosen();
+  this.dragged = selection && selection.start !== selection.end ? selection : null;
+  if (!this.dragged) return;
+  event.dataTransfer.clearData();
+  event.dataTransfer.setData('text/plain', this.text.slice(selection.start, selection.end));
+};
+
+// No mouseup ends a native drag.
+Live.prototype.dragEnd = function () {
+  this.dragged = null;
+  this.dragging = false;
+};
+
+Live.prototype.offsetAt = function (x, y) {
+  var node = null;
+  var offset = 0;
+  if (document.caretPositionFromPoint) {
+    var position = document.caretPositionFromPoint(x, y);
+    if (position) { node = position.offsetNode; offset = position.offset; }
+  } else {
+    var range = document.caretRangeFromPoint(x, y);
+    if (range) { node = range.startContainer; offset = range.startOffset; }
+  }
+  if (!node || !this.root.contains(node)) return null;
+  return Math.min(offsetOf(this.root, node, offset), this.text.length);
+};
+
+// A drop moves the editor's own selection (Alt or Control copies it) and puts
+// anything else in where it lands, as one undo step.
+Live.prototype.drop = function (event) {
+  event.preventDefault();
+  var from = event.altKey || event.ctrlKey ? null : this.dragged;
+  this.dragEnd();
+  var insert = event.dataTransfer.getData('text/plain').replace(/\r\n?/g, '\n');
+  var at = this.offsetAt(event.clientX, event.clientY);
+  if (!insert || at === null || (from && at >= from.start && at <= from.end)) return;
+  var text = this.text;
+  if (from) {
+    text = text.slice(0, from.start) + text.slice(from.end);
+    if (at > from.end) at -= from.end - from.start;
+  }
+  this.root.focus();
+  this.history[this.position].at = 0;
+  this.set(text.slice(0, at) + insert + text.slice(at), { start: at, end: at + insert.length });
+  this.history[this.position].at = 0;
 };
 
 // The editor's text after a native edit.
@@ -994,20 +1208,11 @@ Live.prototype.menuDraw = function () {
   this.menuPlace();
 };
 
-// Under the caret; above it when the page ends first. A caret on an empty
-// line has no box of its own, so the line's is borrowed.
+// Under the caret; above it when the page ends first.
 Live.prototype.menuPlace = function () {
   var menu = this.menu;
-  var sel = window.getSelection();
-  if (!sel.rangeCount) return;
-  var range = sel.getRangeAt(0).cloneRange();
-  var rect = range.getBoundingClientRect();
-  if (!rect.height) {
-    var node = range.startContainer;
-    var el = node.nodeType === 1 ? node : node.parentNode;
-    var box = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-    if (box && box.height) rect = { left: box.left, top: box.top, bottom: box.bottom };
-  }
+  var rect = caretRect();
+  if (!rect) return;
   var width = menu.el.offsetWidth;
   var height = menu.el.offsetHeight;
   var left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));

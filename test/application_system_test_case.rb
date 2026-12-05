@@ -33,12 +33,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
     def paste(text, over: nil)
       editor.click
-      page.driver.browser.execute_cdp("Browser.grantPermissions", origin: current_url[%r{\A\w+://[^/]+}], permissions: %w[clipboardReadWrite clipboardSanitizedWrite])
+      grant_clipboard
       evaluate_async_script("navigator.clipboard.writeText(arguments[0]).then(arguments[1])", text)
       # An editing command rather than a shortcut, which differs between systems.
       [ over, "paste" ].compact.each do |command|
         page.driver.browser.execute_cdp("Input.dispatchKeyEvent", type: "keyDown", key: "Unidentified", commands: [ command ])
       end
+    end
+
+    def grant_clipboard
+      page.driver.browser.execute_cdp("Browser.grantPermissions", origin: current_url[%r{\A\w+://[^/]+}], permissions: %w[clipboardReadWrite clipboardSanitizedWrite])
     end
 
     def assert_body(text)

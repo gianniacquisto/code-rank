@@ -169,7 +169,246 @@ class EditorSystemTest < ApplicationSystemTestCase
     assert_body(/ and more/)
   end
 
+  # Off the caret's line the markers are hidden, and the browser's own editing
+  # takes hidden text along with what it removes.
+  LINKED = "see [docs](https://x.test/p)"
+
+  test "Backspace and Delete across a line break keep the neighbouring line's markers" do
+    click_link "Write a post"
+
+    [ LINKED, "a **bold**", "a `code`", "a ~~gone~~" ].each do |above|
+      fill_in_body "#{above}\nnext"
+      select_source above.length + 1
+      type :backspace
+      assert_body "#{above}next"
+    end
+
+    [ "## Head", "- item", "> said", "**bold** word", "[docs](https://x.test/p) there" ].each do |below|
+      fill_in_body "one\n#{below}"
+      select_source 3
+      type :delete
+      assert_body "one#{below}"
+    end
+  end
+
+  test "deleting a word or a line's start at a line break keeps the markers" do
+    click_link "Write a post"
+
+    fill_in_body "#{LINKED}\nnext"
+    select_source LINKED.length + 1
+    edit "deleteWordBackward"
+    assert_body "#{LINKED}next"
+
+    fill_in_body "one\n## Head"
+    select_source 3
+    edit "deleteWordForward"
+    assert_body "one## Head"
+  end
+
+  test "typing, Backspace, Return and paste over a selection across lines replace only the selection" do
+    click_link "Write a post"
+    body = "## Head\n#{LINKED}\n- **bold** item"
+    from = body.index("docs")
+    to = body.index("bold")
+
+    { [ "X" ] => "X", [ :backspace ] => "", [ :delete ] => "", [ :enter ] => "\n" }.each do |keys, put|
+      fill_in_body body
+      select_source from, to
+      type(*keys)
+      assert_body body[0...from] + put + body[to..]
+    end
+
+    fill_in_body body
+    select_source from, to
+    paste_here "pasted"
+    assert_body body[0...from] + "pasted" + body[to..]
+  end
+
+  test "text composed over a selection across lines replaces only the selection" do
+    click_link "Write a post"
+    body = "#{LINKED}\n**bold** word"
+    fill_in_body body
+    from = body.index("docs")
+    to = body.index("word")
+    select_source from, to
+
+    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "ni", selectionStart: 2, selectionEnd: 2)
+    page.driver.browser.execute_cdp("Input.insertText", text: "に")
+
+    assert_body body[0...from] + "に" + body[to..]
+  end
+
+  test "copy and cut across lines carry the markdown, so pasting it back restores the body" do
+    click_link "Write a post"
+    body = "## Head\n#{LINKED}\n- **bold** item\nlast"
+    chosen = body[0...body.index("last")]
+
+    fill_in_body body
+    select_source 0, chosen.length
+    command "copy"
+    assert_equal chosen, clipboard
+    assert_body body
+
+    command "cut"
+    assert_body "last"
+    assert_equal chosen, clipboard
+
+    command "paste"
+    assert_body body
+  end
+
+  # The browser's own selection stops at the text it draws.
+  test "selecting everything, or lines from their first to their last drawn character, takes their markers" do
+    click_link "Write a post"
+    body = "## Head\nmiddle\nsee [docs](https://x.test/p)"
+
+    fill_in_body body
+    select_source body.index("middle")
+    command "selectAll"
+    command "copy"
+    assert_equal body, clipboard
+    type :backspace
+    assert_body ""
+
+    fill_in_body body
+    select_source body.index("middle")
+    select_drawn [ 1, "Head" ], [ 3, "docs" ]
+    command "copy"
+    assert_equal body, clipboard
+  end
+
+  test "the page follows the cursor down and back up a long body" do
+    click_link "Write a post"
+    editor.click
+    type "top"
+    80.times { type [ :shift, :enter ] }
+    type "bottom"
+
+    assert caret_on_screen?, "expected the page to scroll down to the cursor"
+
+    select_source 0
+    execute_script "window.scrollTo(0, document.body.scrollHeight)"
+    type "!"
+    assert caret_on_screen?, "expected the page to scroll up to the cursor"
+  end
+
+  # The Edit and context menus' Undo is the browser's, not a key the editor sees.
+  test "Undo from the browser's menu undoes the body, not another field" do
+    click_link "Write a post"
+    fill_in "Title", with: "Kept"
+    editor.click
+    type "one"
+
+    command "undo"
+
+    assert_body ""
+    assert_field "Title", with: "Kept"
+  end
+
+  test "dragging a selection moves its markdown, within the body and out of it" do
+    click_link "Write a post"
+    body = "#{LINKED}\n**bold** word\nend"
+
+    fill_in_body body
+    select_source 0, body.index("end")
+    drag_selection_to ".lp__line:nth-child(3)", edge: :right
+    assert_body "end#{body[0...body.index("end")]}"
+
+    fill_in "Title", with: ""
+    fill_in_body body
+    select_source body.index("see"), body.index("\nend")
+    drag_selection_to "#post_title"
+    assert_field "Title", with: "#{LINKED} **bold** word"
+    assert_body "\nend"
+  end
+
   private
+    # Selects by offsets in the markdown, hidden markers counted, and waits for
+    # the editor to draw the focus line.
+    def select_source(from, to = from)
+      editor.click
+      execute_script(<<~JS, from, to)
+        const [from, to] = arguments
+        const root = document.querySelector("[role=textbox]")
+        const point = offset => {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+          let node, seen = 0
+          while ((node = walker.nextNode())) {
+            if (offset < seen + node.length) return [node, offset - seen]
+            seen += node.length
+          }
+        }
+        window.getSelection().setBaseAndExtent(...point(from), ...point(to))
+      JS
+      line = evaluate_script("document.querySelector('#post_body').value").slice(0, to).count("\n")
+      assert_selector ".lp__line:nth-child(#{line + 1}).lp__line--active"
+    end
+
+    # From the first character of one drawn word to the last of another, as a
+    # mouse selects: the hidden markers around them stay outside.
+    def select_drawn(from, to)
+      execute_script(<<~JS, from, to)
+        const text = ([line, word]) => {
+          const row = document.querySelectorAll(".lp__line")[line - 1]
+          const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT)
+          let node
+          while ((node = walker.nextNode())) if (node.nodeValue.includes(word)) return [node, node.nodeValue.indexOf(word)]
+        }
+        const [start, at] = text(arguments[0])
+        const [end, until] = text(arguments[1])
+        window.getSelection().setBaseAndExtent(start, at, end, until + arguments[1][1].length)
+      JS
+    end
+
+    def caret_on_screen?
+      evaluate_script(<<~JS)
+        (() => {
+          const box = document.querySelector(".lp__line--active").getClientRects()[0]
+          return box.top >= 0 && box.bottom <= window.innerHeight
+        })()
+      JS
+    end
+
+    # An editing command rather than a shortcut, which differs between systems.
+    def command(name)
+      page.driver.browser.execute_cdp("Input.dispatchKeyEvent", type: "keyDown", key: "Unidentified", commands: [ name ])
+    end
+    alias_method :edit, :command
+
+    def clipboard
+      evaluate_async_script("navigator.clipboard.readText().then(arguments[0])")
+    end
+
+    def paste_here(text)
+      grant_clipboard
+      evaluate_async_script("navigator.clipboard.writeText(arguments[0]).then(arguments[1])", text)
+      command "paste"
+    end
+
+    # Takes hold of the selection's first visible line and lets go on the target.
+    def drag_selection_to(selector, edge: nil)
+      start = evaluate_script(<<~JS)
+        (() => {
+          const box = window.getSelection().getRangeAt(0).getClientRects()[0]
+          return [Math.round(box.left + Math.min(box.width / 2, 10)), Math.round(box.top + box.height / 2)]
+        })()
+      JS
+      finish = evaluate_script(<<~JS, selector, edge.to_s)
+        (() => {
+          const element = document.querySelector(arguments[0])
+          const boxes = element.getClientRects()
+          const box = boxes[0]
+          const x = arguments[1] === "right" ? box.right + 40 : box.left + box.width / 2
+          return [Math.round(x), Math.round(box.top + box.height / 2)]
+        })()
+      JS
+      # Held first: a quick move would select instead of dragging.
+      page.driver.browser.action
+        .move_to_location(*start).pointer_down(:left).pause(duration: 0.5)
+        .move_to_location(start[0] + 15, start[1] + 5)
+        .move_to_location(*finish).pointer_up(:left).perform
+    end
+
     def type(*keys)
       page.driver.browser.action.then do |actions|
         keys.each do |key|

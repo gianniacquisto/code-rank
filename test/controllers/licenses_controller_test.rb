@@ -36,7 +36,7 @@ class LicensesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "body > main + footer.site-footer" do
-      assert_select "span", "Posts are CC BY 4.0. Site code is MIT."
+      assert_select "span", "Posts are CC BY 4.0. Site code is MIT, with exceptions."
       assert_select "a[href=?]", "/license", "Licences"
       assert_select "a[href=?]", "https://github.com/gianniacquisto/code-rank", "Source code"
     end
