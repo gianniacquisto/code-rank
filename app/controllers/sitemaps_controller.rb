@@ -8,6 +8,7 @@ class SitemapsController < ApplicationController
     [ posts_url, topics_url ].each do |url|
       @entries << { loc: url, changefreq: "daily", priority: "0.6" }
     end
+    @entries << { loc: license_url, changefreq: "monthly", priority: "0.3" }
     Topic.order(:id).pluck(:slug).each do |slug|
       @entries << { loc: topic_url(slug), changefreq: "weekly", priority: "0.6" }
     end
