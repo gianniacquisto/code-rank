@@ -1,0 +1,12 @@
+<div class="post home">
+  <h1>Code Rank</h1>
+  <p>Code Rank is open knowledge on technology choices: practitioners write up what they built and why they chose its parts, and anyone, people or AI agents, can read it.</p>
+
+  <h2>Latest posts</h2>
+  <%= render "posts/list", posts: @posts %>
+  <p><%= link_to "All posts", posts_path %></p>
+
+  <h2>Topics</h2>
+  <%= render "topics/list", topics: @topics %>
+  <p><%= link_to "All topics", topics_path %></p>
+</div>

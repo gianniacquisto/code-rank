@@ -4,7 +4,7 @@ require "application_system_test_case"
 # header assertions in test/integration cannot show.
 class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
   test "styles and scripts apply under the policy, across a Turbo visit and a failed sign-in" do
-    visit root_path
+    visit technologies_path
 
     assert_equal "rgb(40, 44, 52)", computed_style(".main-nav", "backgroundColor"), "expected the stylesheet to apply"
     assert evaluate_script("typeof window.Turbo === 'object'"), "expected the importmap modules to run"

@@ -4,12 +4,12 @@ Rails.application.routes.draw do
   get "/auth/failure" => "sessions#failure"
   resource :session, only: %i[ new destroy ]
 
-  resources :posts, only: %i[ new create show edit update ], param: :slug do
+  resources :posts, only: %i[ index new create show edit update ], param: :slug do
     # The publish step.
     resource :publication, only: %i[ new create ]
   end
 
-  resources :topics, only: :show, param: :slug
+  resources :topics, only: %i[ index show ], param: :slug
 
   # Admins only, see Admin::BaseController.
   namespace :admin do
@@ -32,5 +32,5 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Defines the root path route ("/")
-  root "technologies#index"
+  root "home#show"
 end

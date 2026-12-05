@@ -170,7 +170,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an unknown sort is by name" do
-    get root_path(sort: "nonsense")
+    get technologies_path(sort: "nonsense")
 
     assert_equal %w[ django rails react ], listed
   end
@@ -178,8 +178,10 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
   test "nobody can add or star a technology" do
     login_as @author
 
-    get root_path
+    get technologies_path
 
+    assert_select "h1", "Technologies"
+    assert_select "title", "Technologies - Code Rank"
     assert_select "a", { text: "Add new technology", count: 0 }
     assert_select "#technologies form", false
   end
@@ -187,8 +189,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
   test "every route to a technology has an action" do
     actions = Rails.application.routes.routes.filter_map { |route| route.defaults[:action] if route.defaults[:controller] == "technologies" }
 
-    # The root is the list too.
-    assert_equal %w[ index index show ], actions.sort
+    assert_equal %w[ index show ], actions.sort
     assert_empty actions - TechnologiesController.action_methods.to_a
   end
 

@@ -243,7 +243,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     plain = create_post(published: true, body: "```ruby\nmermaid\n```\n")
     get post_path(diagram)
 
-    [ post_path(plain), root_path ].each do |path|
+    [ post_path(plain), root_path, posts_path ].each do |path|
       get path
 
       assert_no_match(/mermaid-12|post_diagrams|turbo-visit-control/, response.body)
@@ -251,6 +251,20 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       assert_match(/style-src 'self' 'nonce-/, response.headers["Content-Security-Policy"])
       assert_no_match(/unsafe-inline/, response.headers["Content-Security-Policy"])
     end
+  end
+
+  test "the index lists every publicly visible post for a guest, newest first, past the home page's ten" do
+    posts = (1..11).map { |day| travel_to(Time.utc(2026, 3, day)) { create_post(published: true, title: "Post #{day}", technologies: [ technologies(:rails) ]) } }
+    create_post(title: "Draft")
+    create_post(published: true, title: "Gone").removed!
+
+    get posts_path
+
+    assert_response :success
+    assert_select "title", "Posts - Code Rank"
+    assert_select "h1", "Posts"
+    assert_equal posts.reverse.map { |post| post_path(post) }, css_select(".post-list h3 a").map { |link| link["href"] }
+    assert_select ".post-list .post-technologies a", "rails"
   end
 
   test "the nav offers writing to a signed-in user only" do

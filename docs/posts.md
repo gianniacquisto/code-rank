@@ -20,7 +20,7 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 
 A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
 
-A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic and technology pages, the technology list and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, the home page, the post and topic indexes, topic and technology pages, the technology list and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
 
 ## Publishing
 
@@ -94,4 +94,11 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 ## Where else posts appear
 
-Topic and technology pages list publicly visible posts, and the sitemap lists them and every topic and technology page. No page lists an author's drafts, so an author finds one again only by its address.
+These pages are open to everyone and show publicly visible posts only, newest first publish first. A post in a list shows its title, author, date, summary and technologies.
+
+- `/`, the home page, says what Code Rank is, lists the 10 latest posts with a link to all of them, and lists the root topics in name order, each with its post count and a link to `/topics`.
+- `/posts` lists every post, without paging.
+- `/topics` lists every topic, each root followed by its children (indented), with post counts. A count includes the children's posts as the [topic page](#topics) does, and zero is shown.
+- Topic and technology pages list their posts.
+
+The nav links the home page (the brand), Posts, Topics and Technologies; a signed-in user also gets "Write a post", and an admin "Admin". The sitemap lists `/`, `/posts`, `/topics`, every topic and technology page and every publicly visible post. No page lists an author's drafts, so an author finds one again only by its address.
