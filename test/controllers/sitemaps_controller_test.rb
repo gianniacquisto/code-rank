@@ -10,7 +10,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     "no user agent" => nil
   }
 
-  test "signed out visitor gets a urlset of the root URL and every topic page" do
+  test "signed out visitor gets a urlset of the root URL, every topic page and every technology page" do
     get SITEMAP_PATH
 
     assert_response :success
@@ -21,18 +21,28 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal SITEMAP_NAMESPACE, document.root.namespace.href
 
     locations = document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
-    assert_equal [ root_url, *topic_urls ], locations
+    assert_equal [ root_url, *topic_urls, *technology_urls ], locations
     assert_equal "1.0", document.at_xpath("//s:priority", s: SITEMAP_NAMESPACE).text
     assert_equal "daily", document.at_xpath("//s:changefreq", s: SITEMAP_NAMESPACE).text
   end
 
-  test "lists no technology URLs" do
-    assert Technology.exists?
+  test "lists every technology page, which a signed-out visitor gets" do
+    Technology.insert!({ name: "Late" })
 
     get SITEMAP_PATH
 
-    assert_response :success
-    assert_no_match %r{/technologies/}, response.body
+    document = Nokogiri::XML(response.body) { |config| config.strict }
+    entry = document.at_xpath("//s:url[s:loc='#{technology_url(technologies(:rails))}']", s: SITEMAP_NAMESPACE)
+    assert_equal technologies(:rails).updated_at.utc.iso8601, entry.at_xpath("s:lastmod", s: SITEMAP_NAMESPACE).text
+    assert_equal "0.8", entry.at_xpath("s:priority", s: SITEMAP_NAMESPACE).text
+    assert_equal "weekly", entry.at_xpath("s:changefreq", s: SITEMAP_NAMESPACE).text
+
+    pages = document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text).grep(%r{/technologies/})
+    assert_equal Technology.count, pages.size
+    pages.each do |page|
+      get page
+      assert_response :success, page
+    end
   end
 
   test "lists published posts, and no drafts or removed ones" do
@@ -43,8 +53,8 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     get SITEMAP_PATH
 
     document = Nokogiri::XML(response.body) { |config| config.strict }
-    assert_equal [ root_url, *topic_urls, post_url(published) ], document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
-    assert_equal published.updated_at.utc.iso8601, document.at_xpath("//s:lastmod", s: SITEMAP_NAMESPACE).text
+    assert_equal [ root_url, *topic_urls, *technology_urls, post_url(published) ], document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
+    assert_equal published.updated_at.utc.iso8601, document.xpath("//s:lastmod", s: SITEMAP_NAMESPACE).last.text
   end
 
   test "the ETag changes when a post is published, edited or removed" do
@@ -93,6 +103,10 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
   private
     def topic_urls
       Topic.order(:id).map { |topic| topic_url(topic) }
+    end
+
+    def technology_urls
+      Technology.order(:id).map { |technology| technology_url(technology) }
     end
 
     def create_post(title, publish: true)

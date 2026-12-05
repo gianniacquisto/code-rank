@@ -22,10 +22,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :technologies do
-    resources :stars, only: [ :create ]
-    delete "stars/unstar", to: "stars#destroy", as: :unstar_star
-  end
+  resources :technologies, only: %i[ index show ], param: :slug
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   get "sitemap/sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }

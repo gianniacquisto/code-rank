@@ -1,8 +1,6 @@
 module ApplicationHelper
-  def sortable(column, title = nil)
-    title ||= column.titleize
-    css_class = column == sort_column ? "current #{sort_direction}" : nil
-    direction = column == sort_column && sort_direction == "asc" ? "desc" : "asc"
-    link_to title, { sort: column, direction: direction }, class: css_class
+  # A day as the pages write it, machine readable too.
+  def date_tag(time)
+    tag.time l(time.to_date, format: "%B %-d, %Y"), datetime: time.utc.iso8601
   end
 end
