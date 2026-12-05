@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   get "/auth/failure" => "sessions#failure"
   resource :session, only: %i[ new destroy ]
 
+  resources :posts, only: %i[ new create show edit update ], param: :slug do
+    # The publish step.
+    resource :publication, only: %i[ new create ]
+  end
+
   resources :technologies do
     resources :stars, only: [ :create ]
     delete "stars/unstar", to: "stars#destroy", as: :unstar_star

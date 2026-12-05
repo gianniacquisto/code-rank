@@ -22,7 +22,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body<% if content_for?(:full_page_loads) %> data-turbo="false"<% end %>>
     <%= tag.div(flash[:alert], class: "flash-alert") if flash[:alert] %>
     <%= tag.div(flash[:notice], class: "flash-notice") if flash[:notice] %>
     <nav class="main-nav">
@@ -31,6 +31,9 @@
       </div>
       <ul class="nav-links">
         <li><%= link_to "Home", root_path, class: "nav-link" %></li>
+        <% if authenticated? %>
+          <li><%= link_to "Write a post", new_post_path, class: "nav-link" %></li>
+        <% end %>
         <li><%= link_to "Add new technology", new_technology_path, class: "nav-link" %></li>
       </ul>
       <div class="nav-auth">

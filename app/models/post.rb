@@ -1,0 +1,74 @@
+# What a practitioner writes about something they built: markdown in a text column.
+class Post < ApplicationRecord
+  # What a new post is licensed under, and what the author agrees to on publishing.
+  LICENSE = "CC-BY-4.0"
+  # Every value posts.license can hold, as the pages name and link it.
+  LICENSES = { LICENSE => { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" } }.freeze
+  NEW_ACCOUNT_PUBLISH_LIMIT = 3
+  # Slugs that routes under /posts already take.
+  RESERVED_SLUGS = %w[new].freeze
+
+  belongs_to :author, class_name: "User", inverse_of: :posts
+  has_many :post_technologies, dependent: :destroy
+  has_many :technologies, through: :post_technologies
+
+  enum :status, { draft: "draft", published: "published", removed: "removed" }
+
+  normalizes :title, :summary, with: ->(text) { text.squish }
+
+  validates :title, presence: true, length: { maximum: 200 }
+  validates :summary, length: { maximum: 1000 }
+  validates :body, length: { maximum: 100_000 }
+  validates :body, presence: true, if: :published?
+
+  # The slug follows the title until the first publish. From then on it is the post's public address.
+  before_save :assign_slug, if: -> { slug.blank? || (title_changed? && published_at.nil?) }
+
+  def to_param
+    slug
+  end
+
+  # Publishes a draft. Answers false, with the reason in errors, when it cannot.
+  def publish
+    with_lock do
+      if published?
+        true
+      elsif removed?
+        errors.add(:base, "This post was removed.")
+        false
+      elsif publish_limit_reached?
+        errors.add(:base, "New accounts can publish #{NEW_ACCOUNT_PUBLISH_LIMIT} posts in 24 hours. Try again later.")
+        false
+      else
+        update(status: :published, published_at: published_at || Time.current)
+      end
+    end
+  end
+
+  def visible_to?(user)
+    published? || !!user&.admin? || (draft? && authored_by?(user))
+  end
+
+  def editable_by?(user)
+    !!user&.admin? || (!removed? && authored_by?(user))
+  end
+
+  def authored_by?(user)
+    !!user && user.id == author_id
+  end
+
+  private
+    # Counts every first publish in the window, whatever became of the post.
+    def publish_limit_reached?
+      author.new_account? && author.posts.where(published_at: 24.hours.ago..).count >= NEW_ACCOUNT_PUBLISH_LIMIT
+    end
+
+    # Runs inside the save's transaction, which on SQLite holds the write lock.
+    def assign_slug
+      base = title.parameterize.first(80).delete_suffix("-").presence || "post"
+      candidate = base
+      number = 1
+      candidate = "#{base}-#{number += 1}" while RESERVED_SLUGS.include?(candidate) || Post.where.not(id: id).exists?(slug: candidate)
+      self.slug = candidate
+    end
+end

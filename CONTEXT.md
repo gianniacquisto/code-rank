@@ -8,6 +8,7 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 - **SQLite3** (separate files for main DB, cache, queue, cable)
 - **Hotwire** (Turbo + Stimulus) via Importmap
 - **Puma** + **Thruster** (Rust HTTP accelerator)
+- **Posts**: markdown rendered with commonmarker, diagrams with a vendored mermaid build, see [docs/posts.md](docs/posts.md)
 - **Solid Queue / Solid Cache / Solid Cable** (Basecamp's modern Rails backends)
 - **Kamal** for Docker deployment
 

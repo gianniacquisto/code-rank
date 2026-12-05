@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_090000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -19,6 +19,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "uid"], name: "index_identities_on_provider_and_uid", unique: true
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "post_technologies", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "technology_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "technology_id"], name: "index_post_technologies_on_post_id_and_technology_id", unique: true
+    t.index ["technology_id"], name: "index_post_technologies_on_technology_id"
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.integer "author_id", null: false
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "body", default: "", null: false
+    t.text "summary"
+    t.string "status", default: "draft", null: false
+    t.string "license", default: "CC-BY-4.0", null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id", "published_at"], name: "index_posts_on_author_id_and_published_at"
+    t.index ["slug"], name: "index_posts_on_slug", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -58,10 +82,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
     t.string "name"
     t.string "avatar_url"
     t.string "role", default: "member", null: false
+    t.datetime "accepted_license_at"
+    t.string "accepted_license"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   add_foreign_key "identities", "users"
+  add_foreign_key "post_technologies", "posts"
+  add_foreign_key "post_technologies", "technologies"
+  add_foreign_key "posts", "users", column: "author_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "stars", "technologies"
   add_foreign_key "stars", "users"

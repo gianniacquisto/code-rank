@@ -9,12 +9,12 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     assert policy, "expected a Content-Security-Policy header"
     [
       "default-src 'self'", "script-src 'self' 'nonce-", "style-src 'self' 'nonce-",
-      "img-src 'self' data:", "font-src 'self'", "object-src 'none'", "base-uri 'self'",
+      "img-src 'self' data: https://avatars.githubusercontent.com;", "font-src 'self'", "object-src 'none'", "base-uri 'self'",
       "form-action 'self' https://github.com;", "frame-ancestors 'none'"
     ].each { |directive| assert_includes policy, directive }
     assert_no_match(/unsafe-inline|unsafe-eval/, policy)
-    # GitHub, as the target of the sign-in form, is the only other host.
-    assert_equal [ "https://github.com" ], policy.scan(/https:[^\s;]*/)
+    # The only other hosts: GitHub avatars as images, and GitHub as the target of the sign-in form.
+    assert_equal [ "https://avatars.githubusercontent.com", "https://github.com" ], policy.scan(/https:[^\s;]*/)
     assert_nil response.headers["Content-Security-Policy-Report-Only"]
   end
 

@@ -35,6 +35,34 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match %r{/technologies/}, response.body
   end
 
+  test "lists published posts, and no drafts or removed ones" do
+    published = create_post("Public")
+    create_post("Draft", publish: false)
+    create_post("Gone").removed!
+
+    get SITEMAP_PATH
+
+    document = Nokogiri::XML(response.body) { |config| config.strict }
+    assert_equal [ root_url, post_url(published) ], document.xpath("//s:url/s:loc", s: SITEMAP_NAMESPACE).map(&:text)
+    assert_equal published.updated_at.utc.iso8601, document.at_xpath("//s:lastmod", s: SITEMAP_NAMESPACE).text
+  end
+
+  test "the ETag changes when a post is published, edited or removed" do
+    etags = []
+    fetch = -> { get SITEMAP_PATH; etags << response.headers["ETag"] }
+
+    fetch.call
+    published = create_post("Public")
+    fetch.call
+    travel(1.minute) { published.update!(body: "edited") }
+    fetch.call
+    published.removed!
+    fetch.call
+
+    assert_equal etags[0..2].uniq, etags[0..2]
+    assert_equal etags.first, etags.last
+  end
+
   CRAWLER_USER_AGENTS.each do |name, user_agent|
     test "serves #{name}" do
       get SITEMAP_PATH, headers: { "User-Agent" => user_agent }
@@ -61,4 +89,9 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_operator cache_control[/max-age=(\d+)/, 1].to_i, :<=, 1.hour.to_i
     assert_match(/max-age=\d+/, cache_control)
   end
+
+  private
+    def create_post(title, publish: true)
+      users(:one).posts.create!(title: title, body: "b").tap { |post| assert post.publish if publish }
+    end
 end
