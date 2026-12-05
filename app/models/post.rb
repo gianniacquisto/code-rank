@@ -1,6 +1,7 @@
 # What a practitioner writes about something they built: markdown in a text column.
 class Post < ApplicationRecord
   include Moderatable
+  include Searchable
 
   # What a new post is licensed under, and what the author agrees to on publishing.
   LICENSE = "CC-BY-4.0"

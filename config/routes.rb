@@ -33,6 +33,10 @@ Rails.application.routes.draw do
   get "sitemap/sitemap.xml", to: "sitemaps#show", as: :sitemap, defaults: { format: :xml }
   get "export.json", to: "exports#show", as: :export, format: false
 
+  # The MCP server, see docs/mcp.md.
+  post "mcp", to: "mcp#create", as: :mcp, format: false
+  match "mcp", to: "mcp#method_not_allowed", via: %i[ get delete ], format: false
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check

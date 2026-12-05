@@ -10,6 +10,7 @@ A Ruby on Rails 8 app for ranking and reviewing open source software. Built in t
 - **Puma** + **Thruster** (Rust HTTP accelerator)
 - **Posts**: markdown rendered with commonmarker, diagrams with a vendored mermaid build, see [docs/posts.md](docs/posts.md)
 - **Technologies**: pages with facts fetched daily from GitHub, see [docs/technologies.md](docs/technologies.md)
+- **MCP**: a read-only server for AI agents at `POST /mcp`, with full-text search of posts in an SQLite FTS5 table, see [docs/mcp.md](docs/mcp.md)
 - **Solid Queue / Solid Cache / Solid Cable** (Basecamp's modern Rails backends)
 - **Kamal** for Docker deployment
 
