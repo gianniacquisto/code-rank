@@ -92,6 +92,30 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an author with two GitHub accounts is listed with the one used last, never both" do
+    verified = [ { "email" => "one@example.com", "primary" => true, "verified" => true } ]
+
+    travel 1.second
+    mock_github(uid: "2002", username: "ada-second", emails: verified)
+    sign_in_with_github
+    get "/export.json"
+
+    assert_equal [ { "provider" => "github", "id" => "2002", "login" => "ada-second", "url" => "https://github.com/ada-second" } ],
+      export["authors"].sole["accounts"]
+    assert_not_includes response.body, "1001"
+    etag = response.headers["ETag"]
+
+    travel 1.second
+    mock_github(uid: "1001", username: "user-one")
+    sign_in_with_github
+    get "/export.json", headers: { "If-None-Match" => etag }
+
+    assert_response :success
+    assert_equal [ { "provider" => "github", "id" => "1001", "login" => "user-one", "url" => "https://github.com/user-one" } ],
+      export["authors"].sole["accounts"]
+    assert_not_includes response.body, "ada-second"
+  end
+
   test "is privately cached, revalidated each time and answered with 304 when unchanged" do
     get "/export.json"
     assert_equal "no-cache, private", response.headers["Cache-Control"]

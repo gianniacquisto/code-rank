@@ -26,11 +26,13 @@ The top level has `schema_version` (an integer, now `1`) and four arrays: `autho
 | --- | --- | --- |
 | `id` | integer | what `posts[].author_id` names |
 | `name` | string | the name the site shows |
-| `accounts` | array | the author's GitHub accounts, possibly none |
+| `accounts` | array | the author's GitHub account: one element, or none |
 | `accounts[].provider` | string | `"github"` |
 | `accounts[].id` | string | GitHub's numeric user id, which a rename does not change |
 | `accounts[].login` | string or null | the GitHub login at the author's last sign-in |
 | `accounts[].url` | string or null | `https://github.com/<login>` |
+
+An author who has signed in with more than one GitHub account is listed with the one used at the last sign-in only, which is the one `login` and `url` belong to. The others are not in the export, so it does not connect them. `accounts` is a list so that a later provider can be another element.
 
 ### `posts[]`
 
@@ -92,4 +94,4 @@ Building it reads every post into memory. Revisit this (a generated file, or pag
 
 ## The round trip
 
-`test/integration/export_round_trip_test.rb` imports an export into an empty database and checks that posts, technologies (with their sources, fetched facts and links), topics with their parents and author accounts come back. The importer is test code (`test/support/export_importer.rb`); the app has no import.
+`test/integration/export_round_trip_test.rb` imports an export into an empty database and checks that posts, technologies (with their sources, fetched facts and links), topics with their parents and the listed author accounts come back. The importer is test code (`test/support/export_importer.rb`); the app has no import.
