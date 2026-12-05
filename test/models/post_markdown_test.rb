@@ -82,7 +82,64 @@ class PostMarkdownTest < ActiveSupport::TestCase
     end
   end
 
+  # The body renders on every request, so what one body can cost is bounded.
+  # The time limits are several times what the render takes, and a fraction of what quadratic work takes.
+  test "thousands of identical headings get their ids quickly" do
+    doc = assert_renders_within(5) { render_markdown("## a\n" * 9000) }
+
+    assert_equal %w[h-a h-a-1 h-a-8999], doc.css("h2").to_a.values_at(0, 1, -1).map { |heading| heading["id"] }
+  end
+
+  test "a heading id skips one that another heading already has" do
+    doc = render_markdown("## a-1\n\n## a\n\n## a\n\n## a\n")
+
+    assert_equal %w[h-a-1 h-a h-a-2 h-a-3], doc.css("h2").map { |heading| heading["id"] }
+  end
+
+  test "thousands of images from another host become links quickly" do
+    doc = assert_renders_within(3) { render_markdown("![](//a)" * 12_000) }
+
+    assert_equal 12_000, doc.css("a").size
+  end
+
+  test "a body that would expand into a huge page is shown as its source" do
+    {
+      "wide table" => "|a" * 2000 + "|\n" + "|-" * 2000 + "|\n" + "x\n" * 500,
+      "footnote references" => "[^a]" * 20_000 + "\n\n[^a]: x\n",
+      "paragraphs" => "x\n\n" * 20_000
+    }.each do |name, source|
+      doc = assert_renders_within(5) { render_markdown(source) }
+
+      assert_equal [ "pre" ], doc.element_children.map(&:name), name
+      assert_equal source, doc.at_css("pre").text, name
+    end
+  end
+
+  # The renderer itself is slow on these, before there is any HTML to measure.
+  test "a table with thousands of columns is shown as its source without being rendered" do
+    source = "|" * 16_000 + "a|\n" + "|-" * 16_000 + "|\n" + "x\n" * 26_000
+
+    doc = assert_renders_within(3) { render_markdown(source[0, 100_000]) }
+
+    assert_equal source[0, 100_000], doc.at_css("pre").text
+  end
+
+  test "a long post with a big table still renders" do
+    source = "## Part\n\nSome *prose* with a [link](https://example.com).\n\n" * 300 + "|a|b|c|d|\n|-|-|-|-|\n" + "|1|2|3|4|\n" * 500
+
+    doc = render_markdown(source)
+
+    assert_equal [ 300, 501 ], [ doc.css("h2").size, doc.css("tr").size ]
+  end
+
   private
+    def assert_renders_within(seconds)
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      result = yield
+      assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, seconds
+      result
+    end
+
     def render_markdown(source)
       Nokogiri::HTML5.fragment(PostMarkdown.new(source).to_html)
     end

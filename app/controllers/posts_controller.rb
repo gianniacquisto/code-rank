@@ -48,7 +48,10 @@ class PostsController < ApplicationController
     end
 
     def post_params
-      params.expect(post: [ :title, :summary, :body, technology_ids: [] ])
+      params.expect(post: [ :title, :summary, :body, technology_ids: [] ]).tap do |permitted|
+        # A repeated id would insert the same join row twice. Compared as numbers: "7" and "07" are one.
+        permitted[:technology_ids] = permitted[:technology_ids].compact_blank.map(&:to_i).uniq if permitted.key?(:technology_ids)
+      end
     end
 
     # Mermaid styles what it draws with inline <style> and style attributes. Only the

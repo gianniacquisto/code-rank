@@ -30,12 +30,17 @@ An account younger than 7 days publishes at most 3 posts in any 24 hours. The co
 
 The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
 
-- Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes.
+- Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes. Diagrams are drawn afterwards and have their own rule, below.
 - Every link carries `rel="nofollow ugc"`, as do the links to the author and the technologies.
 - Only images served by this site are shown. An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
-- Markdown nested more than 100 levels deep is shown as its source.
+- A body is shown as its source, not as markdown, when rendering it would cost too much:
+  - it nests more than 100 levels deep;
+  - one of its lines holds more than 200 `|` characters, code blocks included (the renderer's time grows with the square of a table's columns);
+  - the HTML it renders to is over 500,000 bytes or holds more than 20,000 `<`, so roughly 10,000 elements (short table rows are padded to the header's width and footnote references multiply, so a few kilobytes can become megabytes).
+
+The limits exist because there is no render cache: every request pays for the whole render. A new step in the rendering has to stay linear in the size of the body.
 
 ## Diagrams and the Content Security Policy
 
@@ -43,9 +48,11 @@ A fenced `mermaid` block is drawn in the reader's browser. The mermaid build is 
 
 Mermaid styles what it draws with inline styles, so that page, and no other, sends `style-src 'self' 'unsafe-inline'` without a style nonce. A browser keeps the policy of the document it loaded, so the page asks Turbo for a full load on the way in and turns Turbo off for its own links and forms on the way out.
 
-Mermaid runs with `securityLevel: "strict"`, and a diagram's own directives cannot change its security settings, theme CSS or fonts.
+Mermaid runs with `securityLevel: "strict"`, and a diagram's own directives and front matter cannot change its security settings, label rule, theme CSS or fonts.
 
-To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` package on npm, rename them to the new version, and update the name in the post page. `bin/importmap audit` does not see this file, so nothing reports an advisory against it.
+A label may hold text, `<br>` and plain text formatting (`b`, `strong`, `i`, `em`, `u`, `s`, `del`, `sub`, `sup`, `code`, `p`, `span`), without attributes. Any other HTML is dropped, mostly keeping its text, so a label cannot put a form, an image or a style of its author's on the page. `$$` math is not supported, since it needs what the rule drops. Mermaid's own diagram statements, such as `style` and `classDef`, still colour the drawing.
+
+To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` package on npm, rename them to the new version, and update the name in the post page. `bin/importmap audit` does not see this file, so nothing reports an advisory against it. The label rule relies on mermaid's `dompurifyConfig`, so after an upgrade run the system tests, which put HTML into labels.
 
 ## Where else posts appear
 

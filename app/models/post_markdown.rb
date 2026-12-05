@@ -13,12 +13,22 @@ class PostMarkdown
   ATTRIBUTES = %w[align alt aria-label checked class disabled href id lang src start title type].freeze
   LINK_REL = "nofollow ugc"
 
+  # A body renders on every request, and a few kilobytes of markdown can expand into
+  # megabytes of HTML (short table rows are padded, footnote references multiply).
+  # Past either size the source is shown instead. Cleaning the HTML costs by the tag,
+  # so the tags are counted too. Both are several times what a long post needs.
+  MAX_HTML_BYTES = 500_000
+  MAX_HTML_TAGS = 20_000
+  # The renderer's own time grows with the square of a table's columns: a line with
+  # more pipes than this is never handed to it as markdown.
+  MAX_PIPES_PER_LINE = 200
+
   def initialize(source)
     @source = source.to_s
   end
 
   def to_html
-    document.to_html.html_safe
+    document.inner_html.html_safe
   end
 
   def diagram?
@@ -27,7 +37,8 @@ class PostMarkdown
 
   private
     def document
-      @document ||= Nokogiri::HTML5.fragment(sanitized_html, max_tree_depth: -1).tap do |fragment|
+      # Held in one element: searching a bare fragment takes the square of its top-level nodes.
+      @document ||= Nokogiri::HTML5.fragment("<div>#{sanitized_html}</div>", max_tree_depth: -1).child.tap do |fragment|
         contain_images(fragment)
         mark_diagrams(fragment)
         anchor_headings(fragment)
@@ -36,11 +47,19 @@ class PostMarkdown
     end
 
     def sanitized_html
+      return source_block if @source.each_line.any? { |line| line.count("|") > MAX_PIPES_PER_LINE }
+
       # No syntax highlighter: it styles inline, which the Content Security Policy blocks.
       html = Commonmarker.to_html(@source, options: OPTIONS, plugins: { syntax_highlighter: nil })
+      return source_block if html.bytesize > MAX_HTML_BYTES || html.count("<") > MAX_HTML_TAGS
+
       Rails::HTML5::SafeListSanitizer.new.sanitize(html, tags: TAGS, attributes: ATTRIBUTES)
     rescue Commonmarker::NestingDepthExceededError
-      ERB::Util.html_escape(@source).then { |source| "<pre>#{source}</pre>" }
+      source_block
+    end
+
+    def source_block
+      "<pre>#{ERB::Util.html_escape(@source)}</pre>"
     end
 
     # Only images served by this site are shown. Any other becomes a link to it,
@@ -51,7 +70,7 @@ class PostMarkdown
         next if source.match?(%r{\A/(?![/\\])})
 
         text = image["alt"].presence || source
-        if source.match?(%r{\A(https?:)?//}i) && image.ancestors("a").empty?
+        if source.match?(%r{\A(https?:)?//}i) && image.ancestors.none? { |ancestor| ancestor.name == "a" }
           link = image.document.create_element("a", text, href: source)
           image.replace(link)
         else
@@ -69,11 +88,12 @@ class PostMarkdown
 
     def anchor_headings(fragment)
       taken = Set.new
+      # The last number given to each base, so repeated headings do not count up from 1 again.
+      numbers = Hash.new(0)
       fragment.css("h1, h2, h3, h4, h5, h6").each do |heading|
         base = "h-#{heading.text.strip.downcase.gsub(/[^\p{Word}\- ]/, "").tr(" ", "-")}"
         id = base
-        number = 0
-        id = "#{base}-#{number += 1}" while taken.include?(id)
+        id = "#{base}-#{numbers[base] += 1}" while taken.include?(id)
         taken << id
 
         heading["id"] = id

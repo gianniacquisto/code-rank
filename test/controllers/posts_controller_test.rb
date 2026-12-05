@@ -25,6 +25,21 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to post_path(created)
   end
 
+  test "a technology repeated in the request is added once" do
+    login_as @author
+    id = technologies(:rails).id
+
+    post posts_path, params: { post: { title: "Twice", body: "b", technology_ids: [ id, id, "0#{id}" ] } }
+
+    assert_redirected_to post_path("twice")
+    assert_equal [ technologies(:rails) ], Post.sole.technologies.to_a
+
+    patch post_path("twice"), params: { post: { technology_ids: [ technologies(:django).id, technologies(:django).id ] } }
+
+    assert_redirected_to post_path("twice")
+    assert_equal [ technologies(:django) ], Post.sole.technologies.to_a
+  end
+
   test "author, status, slug, license and first publish are not taken from the form" do
     login_as @author
 

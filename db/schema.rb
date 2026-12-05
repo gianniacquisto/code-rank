@@ -42,7 +42,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_090000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["author_id", "published_at"], name: "index_posts_on_author_id_and_published_at"
-    t.index ["author_id"], name: "index_posts_on_author_id"
     t.index ["slug"], name: "index_posts_on_slug", unique: true
   end
 

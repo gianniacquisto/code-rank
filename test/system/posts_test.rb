@@ -61,6 +61,30 @@ class PostsSystemTest < ApplicationSystemTestCase
     assert_not evaluate_script("window.sameDocument === true"), "expected to leave the diagram page's policy behind"
   end
 
+  # Mermaid draws labels as HTML, out of reach of the markdown allowlist. The author
+  # also tries to loosen that from the diagram, by front matter and by directive.
+  test "HTML in a diagram label stays text formatting: no form controls, images or inline styles" do
+    payload = "<form action='https://github.com/login'><input type=password><button>Sign in</button></form>" \
+      "<div style='height:900px;width:900px;background:red'>block</div><img src='/icon.png'><textarea>t</textarea>"
+    loosen = '"dompurifyConfig": { "ADD_TAGS": ["form", "input"], "ADD_ATTR": ["style"] }'
+    body = [
+      "---\nconfig:\n  secure: []\n  #{loosen}\n---\nflowchart LR\n  a[\"#{payload}\"] -->|\"#{payload}\"| b[\"one<br><b>bold</b>\"]",
+      "%%{init: { #{loosen} }}%%\nclassDiagram\n  class A[\"#{payload}\"]",
+      "stateDiagram-v2\n  state \"<form><input><button>Sign in</button></form>\" as s",
+      "erDiagram\n  A ||--o{ B : \"<form><input><button>Sign in</button></form>\""
+    ].map { |diagram| "```mermaid\n#{diagram}\n```\n" }.join("\n")
+    record = users(:one).posts.create!(title: "Labels", body: body)
+    assert record.publish
+
+    visit post_path(record)
+
+    assert_selector "pre.mermaid svg", count: 4
+    assert_selector "pre.mermaid svg b", text: "bold"
+    assert_no_selector "pre.mermaid :is(form, input, button, select, textarea, img, iframe)", visible: :all
+    assert_no_selector "pre.mermaid [style*='900px']", visible: :all
+    take_screenshot
+  end
+
   private
     def assert_diagrams_drawn
       assert_selector "pre.mermaid svg", count: 2
