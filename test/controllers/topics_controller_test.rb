@@ -68,6 +68,22 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".topic-technologies a[href='/technologies/zeta']", "zeta"
   end
 
+  test "the index lists every topic for a guest, children indented under their root, with post counts" do
+    create_post("Root and child", topics: [ topics(:ai), topics(:llms) ])
+    create_post("Child", topics: [ topics(:llms) ])
+    create_post("Root", topics: [ topics(:ai) ])
+    create_post("Draft", publish: false, topics: [ topics(:data) ])
+
+    get topics_path
+
+    assert_response :success
+    assert_select "title", "Topics - Code Rank"
+    assert_select "h1", "Topics"
+    assert_equal [ "AI 3 posts", "LLMs 2 posts", "Data 0 posts", "Web dev 0 posts" ], css_select(".topic-list li").map { |item| item.text.squish }
+    assert_equal [ "LLMs 2 posts" ], css_select(".topic-list li.topic-child").map { |item| item.text.squish }
+    assert_select ".topic-list a[href=?]", "/topics/llms", "LLMs"
+  end
+
   test "an unknown topic is a 404" do
     get "/topics/nothing-here"
 
