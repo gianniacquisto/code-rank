@@ -11,6 +11,11 @@ Rails.application.routes.draw do
 
   resources :topics, only: %i[ index show ], param: :slug
 
+  # Images for posts, see Upload.
+  resources :uploads, only: :create
+  get "uploads/:year/:name", to: "uploads#show", as: :upload, format: false,
+    constraints: { year: /\d{4}/, name: /[0-9a-f]{32}\.(png|webp|svg)/ }
+
   # Admins only, see Admin::BaseController.
   namespace :admin do
     root "dashboard#show"

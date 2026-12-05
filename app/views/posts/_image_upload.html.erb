@@ -1,0 +1,7 @@
+<%# The file input has no name, so saving the post does not send it. app/javascript/image_upload.js does. %>
+<div class="form-group">
+  <label for="image_upload">Add an image (PNG, WebP or SVG, up to <%= Upload::MAX_BYTES / 1.megabyte %> MB)</label>
+  <input type="file" id="image_upload" class="form-input" accept="image/png,image/webp,image/svg+xml"
+    data-image-upload="<%= uploads_path %>" data-image-upload-into="post_body">
+  <p role="status"></p>
+</div>
