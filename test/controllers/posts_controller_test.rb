@@ -25,6 +25,95 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to post_path(created)
   end
 
+  test "saving joins what the body links as well as what was picked" do
+    login_as @author
+
+    post posts_path, params: { post: { title: "Linked", body: "[[technology:rails]] [[topic:LLMs]]", technology_ids: [ "", technologies(:django).id ], topic_ids: [ "", topics(:data).id ] } }
+
+    assert_redirected_to post_path("linked")
+    created = Post.sole
+    assert_equal [ technologies(:django), technologies(:rails) ].sort_by(&:id), created.technologies.order(:id).to_a
+    assert_equal [ topics(:data), topics(:llms) ].sort_by(&:id), created.topics.order(:id).to_a
+
+    # Taking the link out keeps the join until the author unchecks it.
+    patch post_path("linked"), params: { post: { body: "none", technology_ids: [ "", technologies(:rails).id ], topic_ids: [ "", topics(:llms).id ] } }
+    assert_equal [ [ technologies(:rails) ], [ topics(:llms) ] ], [ created.reload.technologies.to_a, created.topics.to_a ]
+
+    patch post_path("linked"), params: { post: { body: "[[technology:react]]" } }
+    assert_equal [ technologies(:rails), technologies(:react) ].sort_by(&:id), created.reload.technologies.order(:id).to_a
+
+    patch post_path("linked"), params: { post: { title: "", body: "[[technology:django]]" } }
+    assert_response :unprocessable_entity
+    assert_not_includes created.reload.technologies, technologies(:django)
+  end
+
+  test "a preview shows the post page for what was typed and saves nothing" do
+    login_as @author
+    get new_post_path
+    assert_select "button[formaction=?][formtarget=_blank][formnovalidate]", preview_posts_path, "Preview"
+
+    body = "See [[technology:rails]].\n"
+    assert_no_difference [ "Post.count", "PostTechnology.count", "PostTopic.count" ] do
+      post preview_posts_path, params: { post: { title: "", body: body, technology_ids: [ "", technologies(:django).id ], topic_ids: [ "" ] } }
+    end
+    assert_response :success
+    assert_select ".post-status", "Preview, not saved. Close this tab to keep editing."
+    assert_select ".post-body a.wikilink[href=?]:not([rel])", technology_path(technologies(:rails))
+    assert_select ".post-technologies a", 2
+    assert_select ".post-actions", 0
+    assert_select "meta[property='og:url']", 0
+    assert_no_match "unsafe-inline", response.headers["Content-Security-Policy"]
+  end
+
+  test "a preview from the edit form, which sends PATCH, changes nothing of the post" do
+    published = create_post(published: true)
+    login_as @author
+
+    assert_no_changes -> { [ published.reload.title, published.body, published.technology_ids ] } do
+      patch preview_posts_path, params: { post: { title: "Changed", body: "```mermaid\ngraph TD\n```", technology_ids: [ technologies(:rails).id ] } }
+    end
+    assert_response :success
+    assert_select "h1", "Changed"
+    assert_select "pre.mermaid"
+    assert_match "style-src 'self' 'unsafe-inline'", response.headers["Content-Security-Policy"]
+  end
+
+  test "the post form's token is good for saving and for the preview" do
+    published = create_post(published: true)
+    login_as @author
+    ActionController::Base.allow_forgery_protection = true
+
+    get edit_post_path(published)
+    token = css_select("form.post-form input[name=authenticity_token]").first["value"]
+
+    patch preview_posts_path, params: { authenticity_token: token, post: { title: "t", body: "b" } }
+    assert_response :success
+    patch post_path(published), params: { authenticity_token: token, post: { body: "saved" } }
+    assert_redirected_to post_path(published)
+    post preview_posts_path, params: { post: { title: "t", body: "b" } }
+    assert_response :unprocessable_entity
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  test "a preview is for the signed in, and refuses more than a post may hold" do
+    post preview_posts_path, params: { post: { body: "b" } }
+    assert_redirected_to new_session_path
+
+    login_as @author
+    post preview_posts_path, params: { post: { title: "t", body: "x" * 100_001 } }
+    assert_response :unprocessable_entity
+    assert_match "Body is too long", response.body
+  end
+
+  test "a post titled Preview does not take the preview's address" do
+    login_as @author
+
+    post posts_path, params: { post: { title: "Preview", body: "b" } }
+
+    assert_redirected_to post_path("preview-2")
+  end
+
   test "a technology repeated in the request is added once" do
     login_as @author
     id = technologies(:rails).id

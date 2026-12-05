@@ -1,5 +1,6 @@
 <%# Without Turbo: the page this leads to may need a policy of its own for its diagrams. %>
-<%= form_with model: post, class: "modern-form post-form", data: { turbo: false } do |form| %>
+<%# The token good for any address, not only the post's: the Preview button sends the form elsewhere. %>
+<%= form_with model: post, class: "modern-form post-form", data: { turbo: false }, authenticity_token: form_authenticity_token do |form| %>
   <%= render "posts/errors", post: post %>
 
   <div class="form-group">
@@ -15,10 +16,10 @@
   <div class="form-group">
     <%= form.label :body, "Body (markdown; a ```mermaid block draws a diagram)" %>
     <%= form.text_area :body, class: "form-input post-source", rows: 20,
-          data: { post_editor: "post_body_menu" }, "aria-autocomplete": "list",
-          "aria-description": "Type / at the start of a line for blocks. Tab indents a list line. To leave from a list line, press Escape, then Tab." %>
+          data: { post_editor: "post_body_menu", link_targets: link_targets_path }, "aria-autocomplete": "list",
+          "aria-description": "Type / at the start of a line for blocks, or [[ to link a technology or topic. Tab indents a list line. To leave from a list line, press Escape, then Tab." %>
     <ul id="post_body_menu" class="slash-menu" role="listbox" aria-label="Blocks" hidden></ul>
-    <p class="editor-hint">Type / at the start of a line for blocks. Tab indents a list line; Escape, then Tab, leaves it.</p>
+    <p class="editor-hint">Type / at the start of a line for blocks, or [[ to link a technology or topic. Tab indents a list line; Escape, then Tab, leaves it.</p>
   </div>
 
   <%= render "posts/image_upload" %>
@@ -40,5 +41,9 @@
     </fieldset>
   <% end %>
 
-  <%= form.submit post.new_record? ? "Save draft" : "Save", class: "nav-button" %>
+  <% save = post.new_record? ? "Save draft" : "Save" %>
+  <%# Enter in a field presses the form's first button, which must save and not preview. %>
+  <%= form.submit save, hidden: true %>
+  <%= form.button "Preview", type: "submit", name: nil, class: "nav-button", formaction: preview_posts_path, formtarget: "_blank", formnovalidate: true %>
+  <%= form.submit save, class: "nav-button" %>
 <% end %>

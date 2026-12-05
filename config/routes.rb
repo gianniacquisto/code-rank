@@ -4,12 +4,18 @@ Rails.application.routes.draw do
   get "/auth/failure" => "sessions#failure"
   resource :session, only: %i[ new destroy ]
 
+  # PATCH too: the edit form carries _method=patch to wherever it is sent. Above the posts.
+  match "posts/preview" => "posts#preview", via: %i[ post patch ], as: :preview_posts
+
   resources :posts, only: %i[ index new create show edit update ], param: :slug do
     # The publish step.
     resource :publication, only: %i[ new create ]
   end
 
   resources :topics, only: %i[ index show ], param: :slug
+
+  # What the post editor's [[ menu offers.
+  resources :link_targets, only: :index
 
   # Images for posts, see Upload.
   resources :uploads, only: :create

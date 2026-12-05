@@ -1,5 +1,8 @@
 # A post body as HTML: CommonMark/GFM with raw HTML left out, sanitized, then
 # given what the post page needs. The markdown stays the source of truth.
+#
+# [[technology:Name]] and [[topic:Name]] link the page of what they name. They are
+# looked up here, on each render, so a name nothing has stays as it was written.
 class PostMarkdown
   OPTIONS = {
     # Nesting this deep is no real post, and the HTML parsers below give up at 400 elements.
@@ -12,6 +15,7 @@ class PostMarkdown
   TAGS = %w[a blockquote br code del em h1 h2 h3 h4 h5 h6 hr img input li ol p pre section strong sup table tbody td th thead tr ul].freeze
   ATTRIBUTES = %w[align alt aria-label checked class disabled href id lang src start title type].freeze
   LINK_REL = "nofollow ugc"
+  WIKILINK = /\[\[(technology|topic):([^\[\]\r\n]{1,200})\]\]/
 
   # A body renders on every request, and a few kilobytes of markdown can expand into
   # megabytes of HTML (short table rows are padded, footnote references multiply).
@@ -35,14 +39,30 @@ class PostMarkdown
     document.at_css("pre.mermaid").present?
   end
 
+  # The ids of what the body links.
+  def technology_ids
+    linked_ids("technology")
+  end
+
+  def topic_ids
+    linked_ids("topic")
+  end
+
   private
+    def linked_ids(kind)
+      document
+      @targets.filter_map { |(target_kind, _), (id, _)| id if target_kind == kind }.uniq
+    end
+
     def document
       # Held in one element: searching a bare fragment takes the square of its top-level nodes.
       @document ||= Nokogiri::HTML5.fragment("<div>#{sanitized_html}</div>", max_tree_depth: -1).child.tap do |fragment|
         contain_images(fragment)
         mark_diagrams(fragment)
-        anchor_headings(fragment)
+        # Before the site's own links go in: those carry no rel.
         fragment.css("a").each { |link| link["rel"] = LINK_REL }
+        link_wikilinks(fragment)
+        anchor_headings(fragment)
       end
     end
 
@@ -86,6 +106,62 @@ class PostMarkdown
       end
     end
 
+    # In text only, and not where it is code or already a link.
+    def link_wikilinks(fragment)
+      texts = fragment.xpath(".//text()[contains(., '[[')][not(ancestor::code or ancestor::pre or ancestor::a)]")
+      @targets = look_up(texts.flat_map { |text| text.text.scan(WIKILINK) }.uniq)
+      return if @targets.empty?
+
+      texts.each do |text|
+        # Split around the links: text, kind, name, text, kind, name, ..., text.
+        parts = text.text.split(WIKILINK, -1)
+        next if parts.size == 1
+
+        html = parts.each_slice(3).map do |before, kind, name|
+          "#{ERB::Util.html_escape(before)}#{wikilink(kind, name) if kind}"
+        end
+        text.replace(html.join)
+      end
+    end
+
+    def wikilink(kind, name)
+      _, path = @targets[[ kind, name ]]
+      return ERB::Util.html_escape("[[#{kind}:#{name}]]") unless path
+
+      %(<a class="wikilink" href="#{ERB::Util.html_escape(path)}">#{ERB::Util.html_escape(name.strip)}</a>)
+    end
+
+    # [kind, name as written] => [id, path], with one query for each kind written.
+    def look_up(written)
+      written.group_by(&:first).each_with_object({}) do |(kind, links), targets|
+        by_name, by_name_slug = index_by_name(kind)
+        links.each do |link|
+          key = link.last.strip.downcase
+          id, slug = by_name[key] || by_name_slug[key]
+          targets[link] = [ id, path_to(kind, id, slug) ] if id
+        end
+      end
+    end
+
+    # Every row, by its name and by the slug its name now gives. Not by the slug column:
+    # a technology keeps its first slug, and a link to a name it no longer has is not one.
+    # All of them, because SQLite folds the case of Latin letters only.
+    def index_by_name(kind)
+      model = kind == "technology" ? Technology : Topic
+      by_name = {}
+      by_name_slug = {}
+      model.order(:id).pluck(:id, :name, :slug).each do |id, name, slug|
+        by_name[name.to_s.downcase] ||= [ id, slug ]
+        by_name_slug[name.to_s.parameterize] ||= [ id, slug ]
+      end
+      [ by_name, by_name_slug.except("") ]
+    end
+
+    def path_to(kind, id, slug)
+      routes = Rails.application.routes.url_helpers
+      kind == "technology" ? routes.technology_path(Technology.param_for(id, slug)) : routes.topic_path(slug)
+    end
+
     def anchor_headings(fragment)
       taken = Set.new
       # The last number given to each base, so repeated headings do not count up from 1 again.
@@ -97,7 +173,7 @@ class PostMarkdown
         taken << id
 
         heading["id"] = id
-        heading.add_child(heading.document.create_element("a", "#", class: "anchor", href: "##{id}", "aria-label": "Link to this section"))
+        heading.add_child(heading.document.create_element("a", "#", class: "anchor", href: "##{id}", rel: LINK_REL, "aria-label": "Link to this section"))
       end
     end
 end

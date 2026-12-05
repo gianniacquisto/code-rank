@@ -71,7 +71,7 @@ A topic page is open to everyone, signed in or not. It shows the description, th
 The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
 
 - Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes. Diagrams are drawn afterwards and have their own rule, below.
-- Every link in a body carries `rel="nofollow ugc"`, as does the link to the author. Links to technology and topic pages are the site's own and carry none.
+- Every link in a body carries `rel="nofollow ugc"`, as does the link to the author, except the [wikilinks](#links-to-technologies-and-topics). Links to technology and topic pages are the site's own and carry none.
 - Only images served by this site are shown, which includes [uploaded ones](#images). An image elsewhere becomes a link to it.
 - Headings get an `h-` prefixed id and a link to themselves.
 - Code blocks are not syntax highlighted.
@@ -82,9 +82,25 @@ The body stays markdown in the database and is rendered on each request: CommonM
 
 The limits exist because there is no render cache: every request pays for the whole render. A new step in the rendering has to stay linear in the size of the body.
 
+## Links to technologies and topics
+
+`[[technology:Name]]` and `[[topic:Name]]` in a body link that technology's or topic's page. The link shows the name as written, has the class `wikilink` and no `rel`.
+
+- They are looked up on each render, with one query for each of the two kinds the body writes. Nothing about a link is stored in the body but its text.
+- `Name` matches the current name whatever its case, or the slug that name gives (`[[technology:ruby-on-rails]]`). A name matched exactly wins over a slug.
+- A name nothing has, a renamed one's old name included, stays as plain text, brackets and all. A technology keeps its first slug when renamed, but that slug alone does not resolve.
+- Inside inline code, a code block, a diagram or another link they are left as text. A name cannot hold `[`, `]` or a line break, and one that markdown reads as formatting (`__x__`) will not be found.
+- The [export](export.md) and the [MCP server](mcp.md) give the body as markdown, with the links as written.
+
+**Joins.** Saving a post joins it to what its body links, in addition to the technologies and topics picked in the form's fields. Taking a link out of the body removes no join: the author unchecks it. While the link is there, saving adds the join again.
+
+## Preview
+
+The Preview button on the post form opens, in a new tab, the post page for what the form holds, with the joins a save would add and the same [diagram policy](#diagrams-and-the-content-security-policy). Nothing is saved. It is `POST /posts/preview` (`PATCH` from the edit form), for signed-in users; a title, summary or body over its limit is answered with the reason instead. `preview` is therefore never a post's slug. The form carries the token that is good for any address, because the button sends it to another one than its own.
+
 ## Writing
 
-The post form's body is a plain textarea holding the markdown that is saved. The browser does all typing, deleting, selecting, copying, pasting, dragging and input method work; without JavaScript the textarea is all there is. `app/javascript/post_editor.js` adds two things.
+The post form's body is a plain textarea holding the markdown that is saved. The browser does all typing, deleting, selecting, copying, pasting, dragging and input method work; without JavaScript the textarea is all there is. `app/javascript/post_editor.js` adds three things.
 
 **The `/` menu** opens when `/` is typed at the start of a line (indented is fine), outside a fenced code block. A pasted `/` does not open it. It is a list directly below the textarea. Typing filters it by name, Up and Down move, Enter or Tab or a click picks, and Escape closes it. The query is only what is typed after the `/`: moving the cursor away from its end, or changing the text around it, closes the menu. So picking replaces the `/` and that query, never text that was already there, keeping the line's indent:
 
@@ -94,6 +110,8 @@ The post form's body is a plain textarea holding the markdown that is saved. The
 - Image removes the `/query` and opens the [image input](#images).
 
 An entry belongs in the menu only if the markdown it writes [renders](#rendering).
+
+**The `[[` menu** opens when the second `[` is typed, anywhere outside a fenced code block. It is the same list below the textarea with the same keys, showing up to 10 technologies and topics whose name starts with what is typed after the `[[`, in name order, each marked with its kind (`GET /link_targets?q=`, signed in only). Moving the cursor away, changing the text around it or typing a bracket closes it. Picking keeps the `[[` and writes `technology:Name]]` or `topic:Name]]` over what was typed after it, never over text that was already there; a `]]` already behind the cursor is not doubled. Names with a bracket are not offered, and `LIKE` folds the case of Latin letters only.
 
 **Tab and Shift+Tab** indent and outdent list item lines, under the item above and back beside the one they are under. On any other line, in code, and with Shift+Tab on an item that is not indented, they move the focus as usual. Escape, then Tab, leaves the textarea from a list line; the textarea's `aria-description` says so.
 

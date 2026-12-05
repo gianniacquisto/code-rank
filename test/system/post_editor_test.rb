@@ -189,6 +189,77 @@ class PostEditorSystemTest < ApplicationSystemTestCase
     assert_field "Body", with: "- a\n- bc"
   end
 
+  test "an author links a technology from the [[ menu, previews it and saves" do
+    postgres = Technology.create!(name: "PostgreSQL")
+    type "We store it in [[postg"
+    assert_selector "[role=listbox] [role=option]", count: 1, text: "PostgreSQL"
+    assert_selector "[role=option]", text: "technology"
+    take_screenshot
+    type :enter
+    assert_no_selector "[role=listbox]"
+    type "."
+    assert_field "Body", with: "We store it in [[technology:PostgreSQL]]."
+
+    preview = window_opened_by { click_button "Preview" }
+    preview_html = within_window(preview) do
+      assert_text "Preview, not saved. Close this tab to keep editing."
+      assert_selector ".post-body a.wikilink:not([rel])", text: "PostgreSQL"
+      assert_empty policy_violations
+      find(".post-body")["innerHTML"]
+    end
+    preview.close
+    assert_equal 0, Post.count
+
+    click_button "Save draft"
+    assert_selector ".post-status", text: "Draft"
+    assert_equal preview_html, find(".post-body")["innerHTML"]
+    click_link "Publish"
+    check "I agree to publish my posts under CC BY 4.0"
+    click_button "Publish"
+    assert_text "Published."
+    take_screenshot
+
+    within(".post-body") { click_link "PostgreSQL" }
+    assert_current_path technology_path(postgres)
+    assert_link "Why we moved to Postgres"
+  end
+
+  test "the [[ menu lists topics too, and a pick replaces only what was typed after it opened" do
+    type "[[Web"
+    assert_selector "[role=option]", count: 1, text: "Web dev"
+    find("[role=option]", text: "Web dev").click
+    assert_field "Body", with: "[[topic:Web dev]]"
+    undo
+    assert_field "Body", with: "[[Web"
+
+    body_with_cursor_at_start "The plan"
+    type "[[rai"
+    assert_selector "[role=option]", count: 1, text: "rails"
+    type :tab
+    assert_field "Body", with: "[[technology:rails]]The plan"
+
+    # The closing brackets already there are not doubled.
+    body_with_cursor_at_start "]] after"
+    type "[[rai"
+    assert_selector "[role=option]", text: "rails"
+    type :enter, "!"
+    assert_field "Body", with: "[[technology:rails]]! after"
+
+    # Moving past text that was there ends the menu.
+    body_with_cursor_at_start "rails"
+    type "[["
+    assert_selector "[role=listbox]"
+    type :right
+    assert_no_selector "[role=listbox]"
+    type :enter
+    assert_equal "[[r\nails", find_field("Body").value
+
+    fill_in "Body", with: ""
+    find_field("Body").click
+    type "```", :enter, "[[rai"
+    assert_no_selector "[role=listbox]"
+  end
+
   test "keys are left to an input method while it composes" do
     type "/quo"
     assert_selector "[role=option]", count: 1
