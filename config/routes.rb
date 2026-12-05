@@ -9,6 +9,8 @@ Rails.application.routes.draw do
     resource :publication, only: %i[ new create ]
   end
 
+  resources :topics, only: :show, param: :slug
+
   # Admins only, see Admin::BaseController.
   namespace :admin do
     root "dashboard#show"

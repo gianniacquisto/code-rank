@@ -13,6 +13,8 @@ class Post < ApplicationRecord
   belongs_to :author, class_name: "User", inverse_of: :posts
   has_many :post_technologies, dependent: :destroy
   has_many :technologies, through: :post_technologies
+  has_many :post_topics, dependent: :destroy
+  has_many :topics, through: :post_topics
 
   enum :status, { draft: "draft", published: "published", removed: "removed" }
 

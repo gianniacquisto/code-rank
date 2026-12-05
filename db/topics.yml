@@ -1,0 +1,39 @@
+# The topics every installation starts with: roots, each with its children.
+# Read by db/seeds.rb and by the data migration that brought them to production, see docs/posts.md.
+- name: AI
+  description: Building with machine learning models, mostly large language models.
+  children:
+    - name: LLMs
+      description: Choosing, serving, prompting and tuning large language models.
+    - name: RAG
+      description: Retrieval-augmented generation, giving a model your own content to answer from.
+    - name: Vector search
+      description: Embeddings, similarity search and the indexes and stores behind them.
+    - name: Agents
+      description: Models that call tools and carry out tasks over several steps.
+    - name: Evaluation
+      description: Measuring whether a model or an AI feature is good enough, and stays so.
+- name: Data
+  description: Moving, storing and querying data for analysis and for products.
+  children:
+    - name: Data engineering
+      description: Pipelines that ingest, transform and test data, and what orchestrates them.
+    - name: Streaming
+      description: Event logs, message brokers and processing data as it arrives.
+    - name: Warehousing
+      description: Analytical databases, modelling and the queries that serve reporting.
+    - name: Lakehouse
+      description: Tables over object storage, with open table formats and separate compute.
+- name: Web dev
+  description: Building and running websites, web apps and their APIs.
+  children:
+    - name: Frontend
+      description: What runs in the browser, from HTML and CSS to JavaScript frameworks.
+    - name: Backend
+      description: Servers, APIs, background jobs and application architecture.
+    - name: Databases
+      description: Choosing, designing and operating the database behind an application.
+    - name: Auth
+      description: Sign-in, sessions, identity providers and permissions.
+    - name: Deployment
+      description: Hosting, releasing and operating an application.

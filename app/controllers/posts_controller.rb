@@ -39,7 +39,7 @@ class PostsController < ApplicationController
       head :forbidden unless @post.editable_by?(Current.user)
     end
 
-    # Assigning technology_ids to a saved post writes at once, so a post that does not validate rolls it back.
+    # Assigning technology_ids or topic_ids to a saved post writes at once, so a post that does not validate rolls it back.
     def save_post
       Post.transaction do
         @post.assign_attributes(post_params)
@@ -48,9 +48,11 @@ class PostsController < ApplicationController
     end
 
     def post_params
-      params.expect(post: [ :title, :summary, :body, technology_ids: [] ]).tap do |permitted|
+      params.expect(post: [ :title, :summary, :body, technology_ids: [], topic_ids: [] ]).tap do |permitted|
         # A repeated id would insert the same join row twice. Compared as numbers: "7" and "07" are one.
-        permitted[:technology_ids] = permitted[:technology_ids].compact_blank.map(&:to_i).uniq if permitted.key?(:technology_ids)
+        %i[ technology_ids topic_ids ].each do |key|
+          permitted[key] = permitted[key].compact_blank.map(&:to_i).uniq if permitted.key?(key)
+        end
       end
     end
 
