@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_220000) do
   create_table "identities", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -170,4 +170,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
   add_foreign_key "technology_links", "technologies", column: "to_id"
   add_foreign_key "topics", "topics", column: "parent_id"
   add_foreign_key "uploads", "users"
+
+  # Virtual tables defined in this database.
+  # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "post_search", "fts5", ["title", "summary", "body", "tokenize='porter unicode61'"]
 end

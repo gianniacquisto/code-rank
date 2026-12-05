@@ -2,6 +2,7 @@ require "test_helper"
 
 class ExportsControllerTest < ActionDispatch::IntegrationTest
   include AdminTestHelpers
+  include RateLimitTestHelpers
 
   setup do
     @author = users(:one)
@@ -207,7 +208,7 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "allows 30 requests an hour from one address" do
-    counting_rate_limits do
+    counting_rate_limits(ExportsController) do
       30.times { get "/export.json" }
       assert_response :success
 
@@ -248,15 +249,5 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
 
     def publish(author, title, **attributes)
       author.posts.create!(title: title, body: "# Because", **attributes).tap { |post| assert post.publish }
-    end
-
-    # The test environment's cache stores nothing, so the limit's counter gets a real one for the block.
-    def counting_rate_limits
-      memory = ActiveSupport::Cache::MemoryStore.new
-      store = ExportsController.cache_store
-      store.define_singleton_method(:increment) { |*args, **options| memory.increment(*args, **options) }
-      yield
-    ensure
-      store.singleton_class.remove_method(:increment)
     end
 end
