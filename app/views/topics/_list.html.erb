@@ -1,0 +1,9 @@
+<%# Each topic with how many publicly visible posts it has, children's included. %>
+<ul class="topic-list">
+  <% topics.each do |topic| %>
+    <%= tag.li class: ("topic-child" if topic.parent_id) do %>
+      <%= link_to topic.name, topic_path(topic) %>
+      <span class="post-count"><%= pluralize topic.public_posts.count, "post" %></span>
+    <% end %>
+  <% end %>
+</ul>

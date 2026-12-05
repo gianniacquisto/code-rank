@@ -14,7 +14,7 @@ class TechnologiesSystemTest < ApplicationSystemTestCase
   end
 
   test "a guest opens a technology with a repository from the list" do
-    visit root_path
+    visit technologies_path
     click_link "GitHub stars"
     assert_selector ".technology-sort a[aria-current]", text: "GitHub stars"
     assert_equal "rails", first("#technologies h3 a").text

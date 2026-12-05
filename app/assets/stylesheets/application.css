@@ -173,6 +173,8 @@ th a.current.desc::after {
 /* Modern Nav Bar Styling */
 .main-nav {
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px 25px;
     justify-content: space-between;
     align-items: center;
     background-color: #282c34;
@@ -201,7 +203,8 @@ th a.current.desc::after {
     margin: 0;
     padding: 0;
     display: flex;
-    gap: 25px;
+    flex-wrap: wrap;
+    gap: 8px 25px;
     /* Space between links */
 }
 
@@ -464,7 +467,7 @@ th a.current.desc::after {
     padding: 0;
 }
 
-.post-list li {
+.post-list > li {
     border-bottom: 1px solid #e1e4e8;
     padding-bottom: 8px;
 }
@@ -477,6 +480,27 @@ th a.current.desc::after {
 .post-list-meta {
     margin: 0;
     color: #586069;
+}
+
+.topic-list {
+    list-style: none;
+    padding: 0;
+}
+
+.topic-list .topic-child {
+    margin-left: 24px;
+}
+
+.post-count {
+    margin-left: 8px;
+    color: #586069;
+}
+
+/* Narrow screens */
+@media (max-width: 600px) {
+    .main-nav {
+        padding: 12px 16px;
+    }
 }
 
 /* Technologies */

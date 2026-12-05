@@ -1,5 +1,9 @@
 class TopicsController < ApplicationController
-  allow_unauthenticated_access only: :show
+  allow_unauthenticated_access only: %i[ index show ]
+
+  def index
+    @topics = Topic.in_tree_order
+  end
 
   def show
     @topic = Topic.find_by!(slug: params[:slug])
