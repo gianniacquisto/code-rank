@@ -2,6 +2,8 @@ class User < ApplicationRecord
   # Kept in the database until production has backups (COD-59).
   self.ignored_columns = %w[password_digest adminFlag]
 
+  # A published slug is never reused, so an author with posts cannot be deleted.
+  has_many :posts, foreign_key: :author_id, inverse_of: :author, dependent: :restrict_with_error
   has_many :identities, dependent: :destroy
   has_many :sessions, dependent: :destroy
   has_many :stars, dependent: :destroy
@@ -10,6 +12,19 @@ class User < ApplicationRecord
   enum :role, { member: "member", admin: "admin" }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  # Younger accounts are limited in how many posts they publish a day.
+  def new_account?
+    created_at > 7.days.ago
+  end
+
+  def accepted_license?
+    accepted_license_at.present?
+  end
+
+  def accept_license!(license)
+    update!(accepted_license_at: Time.current, accepted_license: license) unless accepted_license?
+  end
 
   # The user an OmniAuth sign-in belongs to: the one holding that identity, else
   # the one with the same verified email, else a new one. The stored role and a

@@ -3,16 +3,19 @@
 # Application-wide Content Security Policy, enforced.
 # See https://guides.rubyonrails.org/security.html#content-security-policy-header
 #
-# No inline styles or event handlers, and no other hosts except github.com as a
-# form target for sign-in. A tag that has to be inline carries the request's
-# nonce; a feature that needs another source extends the list here.
+# No inline styles or event handlers, and no other hosts except GitHub's avatar
+# host for images and github.com as a form target for sign-in. A tag that has to
+# be inline carries the request's nonce; a feature that needs another source
+# extends the list here. The one exception to "no inline styles" is the page of a
+# post with a mermaid diagram, see PostsController.
 
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src     :self
     policy.script_src      :self
     policy.style_src       :self
-    policy.img_src         :self, :data
+    # The avatar host is for post authors. Images from other hosts stay blocked.
+    policy.img_src         :self, :data, "https://avatars.githubusercontent.com"
     policy.font_src        :self
     policy.object_src      :none
     policy.base_uri        :self

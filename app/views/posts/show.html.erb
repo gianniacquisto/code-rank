@@ -1,0 +1,58 @@
+<% content_for :title, "#{@post.title} - Code Rank" %>
+<% if @markdown.diagram? %>
+  <%# A full page load in and out, so the looser style policy of this page stays on this page. %>
+  <% content_for :full_page_loads, "true" %>
+  <% content_for :head do %>
+    <meta name="turbo-visit-control" content="reload">
+    <%= javascript_include_tag "mermaid-12.4.1.min", "post_diagrams", defer: true %>
+  <% end %>
+<% end %>
+
+<article class="post">
+  <% unless @post.published? %>
+    <p class="post-status"><%= @post.draft? ? "Draft: visible to its author and admins." : "Removed: visible to admins only." %></p>
+  <% end %>
+
+  <h1><%= @post.title %></h1>
+  <%= tag.p(@post.summary, class: "post-summary") if @post.summary.present? %>
+
+  <% author = @post.author %>
+  <% author_name = author.name.presence || author.username.presence || "Unnamed author" %>
+  <p class="post-author">
+    <%= image_tag(author.avatar_url, alt: "", width: 32, height: 32) if author.avatar_url.present? %>
+    <% if author.username.present? %>
+      <%= link_to author_name, "https://github.com/#{author.username}", rel: "nofollow ugc" %>
+    <% else %>
+      <span><%= author_name %></span>
+    <% end %>
+    <% if @post.published_at %>
+      <%= tag.time l(@post.published_at.to_date, format: "%B %-d, %Y"), datetime: @post.published_at.utc.iso8601 %>
+    <% end %>
+  </p>
+
+  <% if @post.technologies.any? %>
+    <ul class="post-technologies">
+      <% @post.technologies.sort_by(&:name).each do |technology| %>
+        <li><%= link_to_if technology.github_url.present?, technology.name, technology.github_url, rel: "nofollow ugc" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if @post.editable_by?(Current.user) %>
+    <p class="post-actions">
+      <%= link_to "Edit", edit_post_path(@post) %>
+      <%= link_to "Publish", new_post_publication_path(@post) if @post.draft? && @post.authored_by?(Current.user) %>
+    </p>
+  <% end %>
+
+  <div class="post-body">
+    <%= @markdown.to_html %>
+  </div>
+
+  <% if @post.published_at %>
+    <% license = Post::LICENSES.fetch(@post.license) %>
+    <p class="post-license">
+      <%= author_name %> published this post under <%= link_to license[:name], license[:url], rel: "license" %>.
+    </p>
+  <% end %>
+</article>

@@ -1,0 +1,52 @@
+# Posts
+
+What a post is and how the site treats it. The product reasons are in [vision.md](vision.md).
+
+## The record
+
+A post is a title, an optional one-paragraph summary, a body in plain markdown, the technologies its author picks, a status, a license and the date of its first publish. Topics are not part of it yet. Title, summary and body are limited to 200, 1,000 and 100,000 characters.
+
+- **Address:** `/posts/:slug`. The slug comes from the title, with a number added when it is taken. It follows the title while the post has never been published and is fixed from the first publish on. A removed post keeps its slug, so a published address is never given to another post. For the same reason a user who has posts cannot be deleted. A title with no Latin letters or digits gets the slug `post`.
+- **`published_at`** is the first publish and never changes.
+- **`license`** is what the post is published under, today always `CC-BY-4.0`.
+
+## Status, and who sees and does what
+
+| Status | Reads it | Edits it | Publishes it |
+| --- | --- | --- | --- |
+| `draft` | author, admins | author, admins | author |
+| `published` | everyone | author, admins | already published |
+| `removed` | admins | admins | nobody |
+
+A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Nothing in the app removes a post yet: the admin tools do that when they arrive.
+
+## Publishing
+
+Publishing needs a body. The first time, the author agrees to CC BY 4.0; `users.accepted_license_at` and `users.accepted_license` record when and which version, and the question is not asked again.
+
+An account younger than 7 days publishes at most 3 posts in any 24 hours. The count goes by `published_at`, so a post removed afterwards still counts.
+
+## Rendering
+
+The body stays markdown in the database and is rendered on each request: CommonMark with GitHub's tables, strikethrough, autolinks, task lists and footnotes.
+
+- Raw HTML is left out, and the result is sanitized against a list of allowed tags and attributes.
+- Every link carries `rel="nofollow ugc"`, as do the links to the author and the technologies.
+- Only images served by this site are shown. An image elsewhere becomes a link to it.
+- Headings get an `h-` prefixed id and a link to themselves.
+- Code blocks are not syntax highlighted.
+- Markdown nested more than 100 levels deep is shown as its source.
+
+## Diagrams and the Content Security Policy
+
+A fenced `mermaid` block is drawn in the reader's browser. The mermaid build is vendored in `vendor/javascript/`, with its license, and its version is in the file name. Only the page of a post with a diagram loads it.
+
+Mermaid styles what it draws with inline styles, so that page, and no other, sends `style-src 'self' 'unsafe-inline'` without a style nonce. A browser keeps the policy of the document it loaded, so the page asks Turbo for a full load on the way in and turns Turbo off for its own links and forms on the way out.
+
+Mermaid runs with `securityLevel: "strict"`, and a diagram's own directives cannot change its security settings, theme CSS or fonts.
+
+To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` package on npm, rename them to the new version, and update the name in the post page. `bin/importmap audit` does not see this file, so nothing reports an advisory against it.
+
+## Where else posts appear
+
+The sitemap lists published posts. No page lists posts yet, so an author finds a draft again only by its address.

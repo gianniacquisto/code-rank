@@ -1,0 +1,10 @@
+<% content_for :title, "Edit post - Code Rank" %>
+
+<div class="post">
+  <h1>Edit post</h1>
+  <% if @post.published? %>
+    <p>This post is published: saved changes show at once.</p>
+  <% end %>
+  <%= render "form", post: @post %>
+  <p><%= link_to "Cancel", post_path(@post.slug) %></p>
+</div>

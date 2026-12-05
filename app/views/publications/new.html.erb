@@ -1,0 +1,25 @@
+<% content_for :title, "Publish - Code Rank" %>
+<% license = Post::LICENSES.fetch(@post.license) %>
+
+<div class="post">
+  <h1>Publish "<%= @post.title %>"</h1>
+  <p>Publishing is immediate: anyone can read the post.</p>
+
+  <%= form_with url: post_publication_path(@post), class: "modern-form", data: { turbo: false } do %>
+    <%= render "posts/errors", post: @post %>
+
+    <% unless Current.user.accepted_license? %>
+      <p class="license-agreement">
+        <label>
+          <%= check_box_tag :accept_license, "1", false, required: true %>
+          I agree to publish my posts under <%= link_to license[:name], license[:url] %>:
+          anyone may share and adapt them, for any purpose, as long as they credit me.
+        </label>
+      </p>
+    <% end %>
+
+    <%= submit_tag "Publish", class: "nav-button" %>
+  <% end %>
+
+  <p><%= link_to "Cancel", post_path(@post) %></p>
+</div>
