@@ -77,6 +77,6 @@ Edit that file with `bin/rails credentials:edit --environment development`. Its 
 **Tests and checks.**
 
 - `bin/rails test` runs the tests.
-- `bin/ci` runs the whole local CI (`config/ci.rb`): setup, rubocop, the importmap audit, brakeman, the queue batch check, the tests, and the seeds.
+- `bin/ci` runs the whole local CI (`config/ci.rb`): setup, rubocop, the importmap audit, brakeman, the queue batch check, the tests, the seeds, and the system tests, which need Chrome.
 
 **Working in a git worktree.** Under a hidden path such as `.claude/worktrees/...`, `bin/rubocop` reports `Layout/SpaceInsideArrayLiteralBrackets` offenses in `db/schema.rb`, `db/cache_schema.rb` and `db/cable_schema.rb`. They do not appear in CI or in the main checkout, so ignore them.
