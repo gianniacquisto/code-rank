@@ -57,7 +57,7 @@ class PostsSystemTest < ApplicationSystemTestCase
 
     execute_script "window.sameDocument = true"
     click_link "CodeRank"
-    assert_selector "h1", text: "Welcome to Code Rank"
+    assert_selector "h2", text: "Latest posts"
     assert_not evaluate_script("window.sameDocument === true"), "expected to leave the diagram page's policy behind"
   end
 

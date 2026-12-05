@@ -28,7 +28,7 @@ When `github_repo` changes, the fetched columns are cleared, so one repository's
 
 Both are open to everyone.
 
-- `/technologies`, which is also the home page, lists every technology with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
+- `/technologies` lists every technology with its star count and the number of publicly visible posts that link it. It sorts by name, by GitHub stars (those without a count last) or by posts (`?sort=stars`, `?sort=posts`), ties by name.
 - `/technologies/:slug` shows the description, or GitHub's labelled "from GitHub, as of <date>" when there is no local one; the homepage; for a technology with a repository, the link and, once fetched, the stars, an "archived on GitHub" badge, the last push, the license and the language with their date; the linked technologies; the topics of the posts that link it; and those posts, newest first publish first.
 
 Posts and the counts and topics taken from them follow the [publicly visible](posts.md#status-and-who-sees-and-does-what) rule.

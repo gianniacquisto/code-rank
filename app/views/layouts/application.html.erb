@@ -30,7 +30,9 @@
         <%= link_to "CodeRank", root_path, class: "nav-link" %>
       </div>
       <ul class="nav-links">
-        <li><%= link_to "Home", root_path, class: "nav-link" %></li>
+        <li><%= link_to "Posts", posts_path, class: "nav-link" %></li>
+        <li><%= link_to "Topics", topics_path, class: "nav-link" %></li>
+        <li><%= link_to "Technologies", technologies_path, class: "nav-link" %></li>
         <% if authenticated? %>
           <li><%= link_to "Write a post", new_post_path, class: "nav-link" %></li>
           <% if Current.user.admin? %>

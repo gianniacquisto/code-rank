@@ -1,9 +1,13 @@
 class PostsController < ApplicationController
   include PostScoped
 
-  allow_unauthenticated_access only: :show
+  allow_unauthenticated_access only: %i[ index show ]
   before_action -> { set_post params[:slug] }, only: %i[ show edit update ]
   before_action :require_editor, only: %i[ edit update ]
+
+  def index
+    @posts = Post.publicly_visible.for_listing
+  end
 
   def show
     @markdown = PostMarkdown.new(@post.body)

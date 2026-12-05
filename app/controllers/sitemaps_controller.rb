@@ -5,6 +5,9 @@ class SitemapsController < ApplicationController
   # List only pages an anonymous visitor gets a 200 for.
   def show
     @entries = [ { loc: root_url, changefreq: "daily", priority: "1.0" } ]
+    [ posts_url, topics_url ].each do |url|
+      @entries << { loc: url, changefreq: "daily", priority: "0.6" }
+    end
     Topic.order(:id).pluck(:slug).each do |slug|
       @entries << { loc: topic_url(slug), changefreq: "weekly", priority: "0.6" }
     end

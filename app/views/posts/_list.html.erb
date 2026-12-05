@@ -9,6 +9,13 @@
           <%= date_tag post.published_at %>
         </p>
         <%= tag.p(post.summary) if post.summary.present? %>
+        <% if post.technologies.any? %>
+          <ul class="post-technologies">
+            <% post.technologies.sort_by { |technology| technology.name.to_s.downcase }.each do |technology| %>
+              <li><%= link_to technology.name, technology_path(technology) %></li>
+            <% end %>
+          </ul>
+        <% end %>
       </li>
     <% end %>
   </ul>
