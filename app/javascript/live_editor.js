@@ -420,8 +420,10 @@ Live.prototype.bind = function () {
   var root = this.root;
 
   root.addEventListener('compositionstart', function () {
-    self.composing = true;
+    // Read before composing is set: only then does a selection across lines
+    // reach the markers hidden at its ends (Select All from the last line).
     var selection = self.chosen();
+    self.composing = true;
     self.composedOver = selection && selection.start !== selection.end ? selection : null;
   });
   root.addEventListener('compositionend', function (event) {
@@ -467,13 +469,15 @@ Live.prototype.bind = function () {
   });
 
   root.addEventListener('keydown', function (event) {
-    if (self.menu && !self.composing && !event.isComposing && self.menuKey(event)) return;
+    // keyCode 229 is a key an input method has taken: Safari sends the Return
+    // that confirms a candidate after the composition has ended.
+    var typing = !self.composing && !event.isComposing && event.keyCode !== 229;
+    if (self.menu && typing && self.menuKey(event)) return;
     var meta = event.metaKey || event.ctrlKey;
     var key = event.key.toLowerCase();
     // Escape arms the next key: Tab then leaves the editor instead of
     // indenting. A bare modifier neither arms nor disarms.
     var armed = false;
-    var typing = !self.composing && !event.isComposing;
     if (!/^(Shift|Control|Alt|Meta)$/.test(event.key)) {
       armed = self.escaped;
       self.escaped = false;
@@ -505,7 +509,7 @@ Live.prototype.bind = function () {
       self.wrap(key === 'b' ? '**' : '*');
       return;
     }
-    if (event.key === 'Enter' && !event.shiftKey && !meta) self.enter(event);
+    if (event.key === 'Enter' && typing && !event.shiftKey && !meta) self.enter(event);
   });
 };
 
@@ -522,8 +526,9 @@ Live.prototype.follow = function () {
 //
 // Off the caret's line the markers are hidden, and the browser's own editing and
 // copying leave them out or take them along. So whatever removes, replaces, moves
-// or copies text is done on the markdown by offsets and drawn. Only typing at a
-// bare cursor stays the browser's, which also gives its menus an Undo to ask for.
+// or copies text is done on the markdown by offsets and drawn. Typing at a bare
+// cursor, and deleting inside the cursor's line, stay the browser's, which also
+// gives its menus an Undo to ask for.
 
 // The offset in the text of a position in the editor.
 function offsetOf(root, node, offset) {
@@ -542,17 +547,19 @@ Live.prototype.chosen = function () {
   return selection;
 };
 
-// What an edit replaces: the selection; with a bare cursor, the browser's range
-// for it (a word, a character) as long as that stays in the cursor's line, which
-// shows all its markers.
-Live.prototype.target = function (event, selection) {
-  if (selection.start !== selection.end) return selection;
-  var range = event.getTargetRanges()[0];
-  if (!range || !this.root.contains(range.startContainer)) return selection;
-  var start = offsetOf(this.root, range.startContainer, range.startOffset);
-  var end = offsetOf(this.root, range.endContainer, range.endOffset);
+// True for a delete at a bare cursor that stays inside its line. The cursor's
+// line draws all its markers, so the browser's own delete (a character, a whole
+// emoji, a word, to the line's edge) is right there and stays the browser's.
+// Only at a line break, where the neighbouring line hides its markers, is the
+// delete done on the text.
+Live.prototype.inLine = function (type) {
+  if (type === 'deleteByCut' || type === 'deleteByDrag') return false;
+  var selection = this.chosen();
+  if (!selection || selection.start !== selection.end) return false;
   var line = this.lineBounds(selection.start);
-  return start >= line.from && end <= line.to ? { start: start, end: end } : selection;
+  if (/Backward$/.test(type)) return selection.start > line.from;
+  if (/Forward$/.test(type)) return selection.start < line.to;
+  return true;
 };
 
 Live.prototype.edit = function (event) {
@@ -560,6 +567,7 @@ Live.prototype.edit = function (event) {
   // A composition's own steps are left to it (Safari lets them be refused).
   if (!event.cancelable || this.composing || /Composition/.test(type)) return;
   if (type === 'insertText' && this.typing(event)) return;
+  if (type.indexOf('delete') === 0 && this.inLine(type)) return;
   event.preventDefault();
   if (type === 'historyUndo') return this.travel(-1);
   if (type === 'historyRedo') return this.travel(1);
@@ -572,7 +580,7 @@ Live.prototype.edit = function (event) {
   }
   var selection = this.chosen();
   if (!selection) return;
-  var range = this.target(event, selection);
+  var range = selection;
   var insert = '';
   if (type.indexOf('insert') === 0) {
     insert = type === 'insertLineBreak' || type === 'insertParagraph' ? '\n'

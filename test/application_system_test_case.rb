@@ -45,8 +45,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       page.driver.browser.execute_cdp("Browser.grantPermissions", origin: current_url[%r{\A\w+://[^/]+}], permissions: %w[clipboardReadWrite clipboardSanitizedWrite])
     end
 
-    def assert_body(text)
+    def assert_body(text, message = nil)
       assert_field "post_body", with: text, visible: :hidden
+    rescue Minitest::Assertion => error
+      raise error.class, [ message, error.message ].compact.join("\n")
     end
 
     # Buffered, so it also reports what was blocked before it started observing.

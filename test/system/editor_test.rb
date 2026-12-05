@@ -205,6 +205,74 @@ class EditorSystemTest < ApplicationSystemTestCase
     assert_body "one## Head"
   end
 
+  # On the cursor's line every marker is drawn, so a delete at a bare cursor
+  # inside a line is the browser's own and must match a plain textarea.
+  DELETES = %w[deleteBackward deleteForward deleteWordBackward deleteWordForward deleteToBeginningOfLine deleteToEndOfLine].freeze
+
+  test "deleting a character, a word or to a line's edge inside a line matches a plain textarea" do
+    click_link "Write a post"
+    body = "## Head\nhello world\na 😀 b **bo😀ld** [docs](https://x.test/p) end\nlast"
+
+    [ "hello world\n", " world", "😀 b", " b **", "ld**", " end", "x.test" ].each do |marker|
+      at = utf16(body, body.index(marker) + (marker.start_with?("hello") ? marker.length - 1 : 1))
+      DELETES.each do |name|
+        fill_in_body body
+        select_source at
+        edit name
+        assert_body textarea_after(body, at, name), "#{name} at #{at}"
+      end
+    end
+  end
+
+  # A random walk of edits, each checked against a plain textarea given the
+  # same text, cursor and command.
+  test "random edits at a bare cursor match a plain textarea" do
+    click_link "Write a post"
+    random = Random.new(38)
+    lines = [ "## Head 😀", "plain words here", "- **bold** item", "see [docs](https://x.test/p) now", "> quote 🎉 it", "`code` and ~~gone~~", "" ]
+    body = Array.new(5) { lines.sample(random: random) }.join("\n")
+    fill_in_body body
+
+    30.times do |round|
+      at = utf16(body, random.rand(body.length + 1))
+      name = (DELETES + %w[insertText]).sample(random: random)
+      expected = textarea_after(body, at, name)
+      select_source at
+      name == "insertText" ? type("x") : edit(name)
+      assert_body expected, "round #{round}: #{name} at #{at} in #{body.inspect}"
+      body = expected
+    end
+  end
+
+  test "Return confirming an input method's candidate does not add a line" do
+    click_link "Write a post"
+    editor.click
+    type "abc"
+    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "ni", selectionStart: 2, selectionEnd: 2)
+    page.driver.browser.execute_cdp("Input.insertText", text: "に")
+    # Safari's order: the composition has ended when the confirming Return's
+    # keydown arrives, marked by keyCode 229.
+    execute_script(<<~JS)
+      document.querySelector("[role=textbox]").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode: 229, bubbles: true, cancelable: true }))
+    JS
+
+    assert_body "abcに"
+    assert_equal "abcに", editor.text
+  end
+
+  test "text composed over Select All replaces every marker" do
+    click_link "Write a post"
+    body = "# Head\nmiddle\nlast"
+    fill_in_body body
+    select_source body.length
+    command "selectAll"
+
+    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "xin", selectionStart: 3, selectionEnd: 3)
+    page.driver.browser.execute_cdp("Input.insertText", text: "新")
+
+    assert_body "新"
+  end
+
   test "typing, Backspace, Return and paste over a selection across lines replace only the selection" do
     click_link "Write a post"
     body = "## Head\n#{LINKED}\n- **bold** item"
@@ -374,6 +442,29 @@ class EditorSystemTest < ApplicationSystemTestCase
       page.driver.browser.execute_cdp("Input.dispatchKeyEvent", type: "keyDown", key: "Unidentified", commands: [ name ])
     end
     alias_method :edit, :command
+
+    # A character offset as the browser counts it, in UTF-16 units.
+    def utf16(text, at)
+      text[0...at].encode("UTF-16LE").bytesize / 2
+    end
+
+    # What a plain textarea holds after the same command at the same cursor
+    # (in UTF-16 units). insertText types an x.
+    def textarea_after(text, at, name)
+      execute_script(<<~JS, text, at)
+        const area = document.createElement("textarea")
+        area.id = "plain"
+        area.cols = 200
+        document.body.append(area)
+        area.value = arguments[0]
+        area.focus()
+        area.setSelectionRange(arguments[1], arguments[1])
+      JS
+      name == "insertText" ? type("x") : command(name)
+      evaluate_script("document.getElementById('plain').value").tap do
+        execute_script("document.getElementById('plain').remove()")
+      end
+    end
 
     def clipboard
       evaluate_async_script("navigator.clipboard.readText().then(arguments[0])")
