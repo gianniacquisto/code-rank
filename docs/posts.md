@@ -20,7 +20,7 @@ A post is a title, an optional one-paragraph summary, a body in plain markdown, 
 
 A post a visitor may not read answers 404, not 403. There is no review before publishing, no unpublish and no delete. Only an admin removes a post, see [Moderation](#moderation).
 
-A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic and technology pages, the technology list and the sitemap, later other listings, MCP and export, goes through it and never filters on the status alone.
+A post is **publicly visible** when it is `published` and its author is not suspended. That rule is the `Post.publicly_visible` scope (`publicly_visible?` for one post). Anything that shows posts to the public, today the post page, topic and technology pages, the technology list, the sitemap and the [export](export.md), later other listings and MCP, goes through it and never filters on the status alone.
 
 ## Publishing
 
@@ -94,4 +94,4 @@ To upgrade mermaid, take `dist/mermaid.min.js` and `LICENSE` from the `mermaid` 
 
 ## Where else posts appear
 
-Topic and technology pages list publicly visible posts, and the sitemap lists them and every topic and technology page. No page lists an author's drafts, so an author finds one again only by its address.
+Topic and technology pages list publicly visible posts, the sitemap lists them and every topic and technology page, and [`/export.json`](export.md) carries them whole. No page lists an author's drafts, so an author finds one again only by its address.
