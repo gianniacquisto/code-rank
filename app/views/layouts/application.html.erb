@@ -9,11 +9,15 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <meta property="og:image" content="<%= image_url("/og-image.png") %>">
+    <meta name="twitter:card" content="summary_large_image">
+
     <%= yield :head %>
 
     <%# Sitemap discovery %>
     <%= tag.link rel: "sitemap", type: "application/xml", href: "/sitemap/sitemap.xml" %>
 
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
