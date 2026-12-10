@@ -7,7 +7,7 @@ class LicensesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", "Licences - Code Rank"
     assert_select "main h1", "Licences"
-    assert_equal [ "Posts", "The site's code", "Data from GitHub", "Text written by Code Rank", "Questions" ], css_select("main h2").map(&:text)
+    assert_equal [ "Posts", "The site's code", "Data from GitHub", "Text written by Code Rank", "Fonts", "Questions" ], css_select("main h2").map(&:text)
     assert_select "main p", /Every post is published under the Creative Commons Attribution 4\.0 International licence \(CC BY 4\.0\)\./
     assert_select "main p", /released under the MIT licence/
     assert_select "main p", /star counts, a repository's own description, its primary language, whether it is archived/
@@ -19,7 +19,7 @@ class LicensesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_select "body > main + footer.site-footer" do
-      assert_select "span", "Posts are CC BY 4.0. Site code is MIT."
+      assert_select "span", "posts: CC BY 4.0 · code: MIT"
       assert_select "a[href=?]", "/license", "Licences"
       assert_select "a[href=?]", "https://github.com/gianniacquisto/code-rank", "Source code"
     end

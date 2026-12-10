@@ -46,8 +46,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   test "the nav links the brand, posts, topics and technologies, and offers a guest sign-in" do
     get root_path
 
-    assert_equal [ [ "CodeRank", "/" ], [ "Posts", "/posts" ], [ "Topics", "/topics" ], [ "Technologies", "/technologies" ] ],
-      css_select("nav a").map { |link| [ link.text, link["href"] ] }
+    assert_equal [ [ "/", "Code Rank" ], [ "/posts", "./Posts" ], [ "/topics", "./Topics" ], [ "/technologies", "./Technologies" ], [ "/#connect-your-agent", "./MCP" ] ],
+      css_select("nav a").map { |link| [ link["href"], link["aria-label"] || link.text.strip ] }
     assert_select "nav button", "Sign in with GitHub"
   end
 

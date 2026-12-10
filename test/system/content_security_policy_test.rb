@@ -6,7 +6,9 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
   test "styles and scripts apply under the policy, across a Turbo visit and a failed sign-in" do
     visit technologies_path
 
-    assert_equal "rgb(40, 44, 52)", computed_style(".main-nav", "backgroundColor"), "expected the stylesheet to apply"
+    assert_equal "rgb(14, 17, 16)", computed_style("body", "backgroundColor"), "expected the stylesheet to apply"
+    assert_selector "body" # the page is in before its fonts are asked about
+    assert page.document.synchronize { evaluate_script("document.fonts.check('15px \"JetBrains Mono\"') && [...document.fonts].some(font => font.family.includes('JetBrains') && font.status === 'loaded')") || raise(Capybara::ExpectationNotMet, "expected the self-hosted font to load") }
     assert evaluate_script("typeof window.Turbo === 'object'"), "expected the importmap modules to run"
     execute_script "window.sameDocument = true"
 
@@ -23,7 +25,7 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
     within(".nav-auth") { click_button "Sign in with GitHub" }
 
     assert_selector ".flash-alert", text: "GitHub sign-in did not complete. Try again."
-    assert_equal "rgb(198, 40, 40)", computed_style(".flash-alert", "color")
+    assert_equal "rgb(255, 138, 128)", computed_style(".flash-alert", "color")
     assert_empty policy_violations
 
     take_screenshot
