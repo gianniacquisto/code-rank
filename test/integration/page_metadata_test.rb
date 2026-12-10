@@ -25,10 +25,11 @@ class PageMetadataTest < ActionDispatch::IntegrationTest
 
     assert_select "title", "Posts - Code Rank"
     assert_select "meta[name=description][content=?]", HOME_DESCRIPTION
-    assert_select "meta[property^='og:']", count: 0
+    assert_select "meta[property='og:image'][content=?]", "http://www.example.com/og-image.png"
+    assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
   end
 
-  test "a post page describes itself by its summary and carries Open Graph tags without an image" do
+  test "a post page describes itself by its summary and carries Open Graph tags and the share image" do
     post = publish("How we deploy", summary: "One box, one database.")
 
     get post_path(post)
@@ -40,7 +41,7 @@ class PageMetadataTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:url'][content=?]", post_url(post)
     assert_select "meta[property='og:type'][content=?]", "article"
     assert_select "meta[property='og:site_name'][content=?]", "Code Rank"
-    assert_select "meta[property='og:image']", count: 0
+    assert_select "meta[property='og:image'][content=?]", "http://www.example.com/og-image.png"
   end
 
   test "a post without a summary describes itself by the default description" do
@@ -61,6 +62,14 @@ class PageMetadataTest < ActionDispatch::IntegrationTest
     count = bytes[4, 2].unpack1("v")
     sizes = (0...count).map { |index| bytes[6 + index * 16, 1].unpack1("C") }
     assert_equal [ 16, 32, 48 ], sizes.sort
+  end
+
+  test "the logo and share image are served" do
+    %w[/icon.svg /icon.png /og-image.png].each do |path|
+      get path
+
+      assert_response :success, path
+    end
   end
 
   private
