@@ -97,6 +97,14 @@ An optional GitHub API token for the daily fetch of technology facts goes in the
 
 ---
 
+## Design
+
+The site is dark only, in the Terminal direction chosen on the design canvas (https://claude.ai/artifact/VxdgnGBZcqFjdhrYGfXrKJ, artboards Terminal and PostSans), which is the reference for the look.
+
+- **Tokens** are custom properties on `:root` at the top of `app/assets/stylesheets/application.css`: `--bg`, `--surface`, `--line`, `--text`, `--text-soft`, `--text-dim`, `--accent`, `--danger`, `--input-border`, the fonts `--font-mono` and `--font-body`, a spacing scale, `--measure` (reading column) and `--page` (page width). Every rule reads a token; a raw colour outside `:root` is a bug. A new text and background pair is checked at 4.5:1 (3:1 from 24px).
+- **Fonts** are self-hosted in `app/assets/fonts/`: JetBrains Mono (400, 700) for the frame and IBM Plex Sans (400, 600, 400 italic) for post bodies. Each family keeps its `OFL.txt` beside it, and the licences page (`/license`) credits both. The CSP allows `font-src :self` only; nothing loads from a third party.
+- **Frame**: header, footer, flash lines, buttons (`.button`, `.button-secondary`; `.nav-button` is an alias until the forms are renamed) and form fields (`.form-input`, `.error-messages`) live in the same stylesheet. One focus style (`:focus-visible`, a 2px `--accent` outline) covers every focusable element.
+
 ## Known Issues / Gaps
 - No dedicated job worker server configured (commented out in `deploy.yml`)
 - Recurring Solid Queue jobs: one every hour clears finished jobs, and `GithubSyncJob` runs daily (normal, healthy)

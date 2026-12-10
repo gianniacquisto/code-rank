@@ -58,7 +58,7 @@ class PostsSystemTest < ApplicationSystemTestCase
     take_screenshot
 
     execute_script "window.sameDocument = true"
-    click_link "CodeRank"
+    find("a[aria-label='Code Rank']").click
     assert_selector "h2", text: "Latest posts"
     assert_not evaluate_script("window.sameDocument === true"), "expected to leave the diagram page's policy behind"
   end

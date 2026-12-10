@@ -233,8 +233,8 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     assert_selector ".flash-notice", text: "Published."
     take_screenshot
 
-    [ [ "Posts", posts_path, "Posts" ], [ "Topics", topics_path, "Topics" ],
-      [ "Technologies", technologies_path, "Technologies" ], [ "CodeRank", root_path, "Code Rank" ] ].each do |link, path, heading|
+    [ [ "./Posts", posts_path, "Posts" ], [ "./Topics", topics_path, "Topics" ],
+      [ "./Technologies", technologies_path, "Technologies" ], [ "code-rank_", root_path, "Code Rank" ] ].each do |link, path, heading|
       tab_to "nav a", link
       press :enter
       assert_current_path path
@@ -244,6 +244,18 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     tab_to "nav button", "Sign out"
     press :enter
     assert_selector "nav form[action='/auth/github']"
+  end
+
+  test "the header nav's links are read as Posts, Topics and Technologies, without the ./" do
+    visit root_path
+    names = evaluate_script(<<~JS)
+      [...document.querySelectorAll("header .nav-links a")].map(link => {
+        const copy = link.cloneNode(true)
+        copy.querySelectorAll("[aria-hidden=true]").forEach(node => node.remove())
+        return copy.textContent.trim()
+      })
+    JS
+    assert_equal %w[ Posts Topics Technologies MCP ], names
   end
 
   test "input borders can be told from the page, focused and not" do
@@ -256,9 +268,9 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     end
 
     tab_to "#post_title"
-    assert_computed "#post_title", "borderTopColor", "rgb(3, 102, 214)"
+    assert_computed "#post_title", "borderTopColor", "rgb(91, 227, 140)"
     assert_computed "#post_title", "outlineStyle", "solid"
-    assert_computed "#post_title", "outlineColor", "rgb(3, 102, 214)"
+    assert_computed "#post_title", "outlineColor", "rgb(91, 227, 140)"
     take_screenshot
   end
 
