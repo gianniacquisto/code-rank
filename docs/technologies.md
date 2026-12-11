@@ -14,7 +14,7 @@ What a technology is on the site and where its facts come from. Why it is shaped
 | `github_repo` | optional `owner/repo`, unique whatever its case. The GitHub URL is derived from it | admins |
 | `github_stars`, `github_description`, `github_archived`, `github_pushed_at`, `github_license`, `github_language`, `github_etag`, `github_fetched_at` | what GitHub said, and when | `GithubSyncJob` only |
 
-New technologies come from [the post editor](#new-from-the-post-editor), `db/seeds.rb` (new databases) or the Rails console. Nothing in the app edits one yet, and the links below come from the seeds and the console only.
+New technologies come from [the post editor](#new-from-the-post-editor), `db/seeds.rb` (new databases) or the Rails console. Admins edit and create them in [the admin pages](#admin-pages); the links below come from the seeds and the console only.
 
 When `github_repo` changes, the fetched columns are cleared, so one repository's facts never show under another.
 
@@ -32,6 +32,15 @@ When what is typed after `[[` matches no technology, the [menu](posts.md#writing
 - A post that does not save creates nothing, and neither does a preview, which shows such a link as plain text. A form that comes back with errors keeps the choices.
 
 The created technology is joined to the post like any [linked one](posts.md#links-to-technologies-and-topics), and stays when the link or the post goes.
+
+## Admin pages
+
+Admins only, under `/admin` (a guest is sent to sign in, a member gets 403).
+
+- `/admin/technologies` lists every technology, listed or not, by name (case ignored). Each row has the name (linking to the public page), the repository, the status (reviewed or unreviewed, plus "not listed" when `Technology.listed` leaves it out) and an Edit link. "New technology" opens the create form. The admin dashboard and the public page of a technology (for admins) link in.
+- `/admin/technologies/new` and `/admin/technologies/:slug/edit` share one form: `name`, `description`, `homepage_url`, `github_repo` and `reviewed`. The model's validations apply and failures show with a 422. A save returns to the edit form with a notice. A rename never changes the slug.
+- A blank description is stored as none. Changing `github_repo` clears the fetched columns and queues `GithubSyncJob`, as in [the record](#the-record).
+- Not editable here: the links between technologies, deleting, merging. These actions write no moderation history.
 
 ## Who sees a technology
 

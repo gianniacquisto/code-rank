@@ -1,0 +1,30 @@
+<% content_for :title, "Technologies - Admin - Code Rank" %>
+
+<div class="post admin">
+  <h1>Technologies</h1>
+  <p><%= link_to "New technology", new_admin_technology_path %></p>
+
+  <% if @technologies.any? %>
+    <div class="admin-table">
+      <table id="technologies">
+        <thead>
+          <tr><th>Name</th><th>Repository</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <% @technologies.each do |technology| %>
+            <tr>
+              <td><%= link_to technology.name, technology_path(technology) %></td>
+              <td><%= technology.github_repo %></td>
+              <td><%= technology.reviewed? ? "reviewed" : "unreviewed" %><%= ", not listed" unless @listed_ids.include?(technology.id) %></td>
+              <td><%= link_to "Edit", edit_admin_technology_path(technology) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p>No technologies yet.</p>
+  <% end %>
+
+  <p><%= link_to "Back to admin", admin_root_path %></p>
+</div>

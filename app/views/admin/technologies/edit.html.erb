@@ -1,0 +1,8 @@
+<% content_for :title, "Edit technology - Admin - Code Rank" %>
+
+<div class="post">
+  <h1>Edit <%= @technology.name_was.presence || @technology.name %></h1>
+  <p><%= link_to "View public page", technology_path(@technology) %></p>
+  <%= render "form", technology: @technology %>
+  <p><%= link_to "Back to technologies", admin_technologies_path %></p>
+</div>

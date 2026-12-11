@@ -38,7 +38,7 @@ class Technology < ApplicationRecord
   # may see, and what the post has joined in the database.
   scope :choosable, ->(user, post) { visible_to(user).or(where(id: PostTechnology.where(post_id: post.id).select(:technology_id))) }
 
-  normalizes :github_repo, :homepage_url, with: ->(value) { value.strip.presence }
+  normalizes :description, :github_repo, :homepage_url, with: ->(value) { value.strip.presence }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, uniqueness: true, allow_nil: true
