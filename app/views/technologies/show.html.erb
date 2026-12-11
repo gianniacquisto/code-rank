@@ -7,6 +7,9 @@
 
 <div class="page technology">
   <h1><%= @technology.name %></h1>
+  <% if Current.user&.admin? %>
+    <p><%= link_to "Edit", edit_admin_technology_path(@technology) %></p>
+  <% end %>
   <% unless @technology.reviewed? %>
     <p><span class="badge">unreviewed</span></p>
   <% end %>

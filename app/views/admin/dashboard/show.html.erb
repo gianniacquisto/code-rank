@@ -3,6 +3,8 @@
 <div class="post admin">
   <h1>Admin</h1>
 
+  <p><%= link_to "Technologies", admin_technologies_path %></p>
+
   <section id="recent-posts">
     <h2>Recent posts</h2>
     <% if @posts.any? %>
