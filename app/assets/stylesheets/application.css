@@ -436,7 +436,8 @@ th {
 }
 
 .post-body :is(h1, h2, h3, h4, h5, h6)::before {
-    content: "## ";
+    /* The "/ \"\"" alternative text keeps the marker out of the heading's accessible name. */
+    content: "## " / "";
     color: var(--accent);
 }
 

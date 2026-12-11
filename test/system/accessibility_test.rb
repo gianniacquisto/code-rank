@@ -63,6 +63,11 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     assert_selector "pre.mermaid svg", text: "Solid Queue"
     assert_selector ".post-body img"
     assert_selector ".post-body a.wikilink", text: "rails"
+    assert_selector ".post-body h2", text: "The pipeline"
+    # The "## " marker is decoration: its alternative text is empty, so a screen reader
+    # announces the heading as its text alone.
+    marker = evaluate_script("getComputedStyle(document.querySelector('.post-body h2'), '::before').content")
+    assert_match %r{\A"## " / ""\z}, marker
     check_page "post"
 
     visit post_path(long)
