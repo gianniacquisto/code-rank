@@ -79,8 +79,8 @@ class TopicsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", "Topics - Code Rank"
     assert_select "h1", "Topics"
-    assert_equal [ "AI 3 posts", "LLMs 2 posts", "Data 0 posts", "Web dev 0 posts" ], css_select(".topic-list li").map { |item| item.text.squish }
-    assert_equal [ "LLMs 2 posts" ], css_select(".topic-list li.topic-child").map { |item| item.text.squish }
+    assert_equal [ "AI 3 posts", "LLMs 2 posts", "Data 0 posts", "Web dev 0 posts" ], css_select(".topic-row").map { |item| item.text.squish }
+    assert_equal [ "LLMs 2 posts" ], css_select(".topic-list ul .topic-row").map { |item| item.text.squish }
     assert_select ".topic-list a[href=?]", "/topics/llms", "LLMs"
   end
 

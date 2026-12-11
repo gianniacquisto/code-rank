@@ -5,6 +5,6 @@ class HomeController < ApplicationController
 
   def show
     @posts = Post.publicly_visible.for_listing.limit(LATEST_POSTS)
-    @topics = Topic.where(parent_id: nil).in_name_order
+    @topics = Topic.in_tree_order
   end
 end

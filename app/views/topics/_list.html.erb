@@ -1,9 +1,16 @@
-<%# Each topic with how many publicly visible posts it has, children's included. %>
+<%# +topics+ are roots, each followed by its children (Topic.in_tree_order). Each shows how many publicly visible posts it has, children's included. %>
+<% children = topics.select(&:parent_id).group_by(&:parent_id) %>
 <ul class="topic-list">
-  <% topics.each do |topic| %>
-    <%= tag.li class: ("topic-child" if topic.parent_id) do %>
-      <%= link_to topic.name, topic_path(topic) %>
-      <span class="post-count"><%= pluralize topic.public_posts.count, "post" %></span>
-    <% end %>
+  <% topics.reject(&:parent_id).each do |topic| %>
+    <li>
+      <%= render "topics/row", topic: topic %>
+      <% if children[topic.id] %>
+        <ul>
+          <% children[topic.id].each do |child| %>
+            <li><%= render "topics/row", topic: child %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </li>
   <% end %>
 </ul>

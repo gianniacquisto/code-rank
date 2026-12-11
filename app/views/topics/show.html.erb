@@ -1,6 +1,6 @@
 <% content_for :title, "#{@topic.name} - Code Rank" %>
 
-<div class="post topic">
+<div class="page topic">
   <% if @topic.parent %>
     <p class="topic-parent">Part of <%= link_to @topic.parent.name, topic_path(@topic.parent) %></p>
   <% end %>

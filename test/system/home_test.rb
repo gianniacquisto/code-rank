@@ -11,17 +11,27 @@ class HomeSystemTest < ApplicationSystemTestCase
   test "a guest on the home page reaches the posts and the topics" do
     visit root_path
 
-    assert_text "open knowledge on technology choices"
+    assert_selector "h1", text: "Architecture decisions, written down by the people who made them."
     assert_selector ".post-list h3 a", text: "How we deploy"
-    assert_selector ".topic-list li", text: "Web dev 1 post"
+    assert_selector ".post-list .post-technologies a", text: "rails"
+    assert_selector ".topic-list .topic-row", text: "Web dev 1 post"
     take_screenshot
 
-    click_link "All posts"
+    click_link "more --all"
     assert_selector "h1", text: "Posts"
     within("nav") { click_link "Topics" }
     assert_selector "h1", text: "Topics"
     click_link "Web dev"
     assert_selector ".post-list h3 a", text: "How we deploy"
+  end
+
+  test "the header's mcp link scrolls to the connect block" do
+    visit root_path
+    within("nav") { click_link "MCP" }
+
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "no hash yet" unless evaluate_script("location.hash") == "#connect-your-agent" }
+    assert_selector "#connect-your-agent h2", text: "Connect your agent"
+    assert evaluate_script("document.querySelector('#connect-your-agent').getBoundingClientRect().top < window.innerHeight")
   end
 
   test "a guest reaches the licences from the footer" do

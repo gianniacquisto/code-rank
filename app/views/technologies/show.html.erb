@@ -5,7 +5,7 @@
   <% end %>
 <% end %>
 
-<div class="post technology">
+<div class="page technology">
   <h1><%= @technology.name %></h1>
   <% unless @technology.reviewed? %>
     <p><span class="badge">unreviewed</span></p>
@@ -34,18 +34,18 @@
         <% if @technology.github_archived? %>
           <p><span class="badge">archived on GitHub</span></p>
         <% end %>
-        <ul>
-          <li><%= pluralize number_with_delimiter(@technology.github_stars), "star" %></li>
+        <dl class="github-details">
+          <div><dt>Stars</dt> <dd><%= number_with_delimiter(@technology.github_stars) %></dd></div>
           <% if @technology.github_pushed_at %>
-            <li>Last active <%= date_tag @technology.github_pushed_at %></li>
+            <div><dt>Last active</dt> <dd><%= date_tag @technology.github_pushed_at %></dd></div>
           <% end %>
           <% if @technology.github_license.present? %>
-            <li>License: <%= @technology.github_license %></li>
+            <div><dt>License</dt> <dd><%= @technology.github_license %></dd></div>
           <% end %>
           <% if @technology.github_language.present? %>
-            <li>Language: <%= @technology.github_language %></li>
+            <div><dt>Language</dt> <dd><%= @technology.github_language %></dd></div>
           <% end %>
-        </ul>
+        </dl>
         <p class="from-github">from GitHub, as of <%= date_tag @technology.github_fetched_at %></p>
       <% end %>
     </section>

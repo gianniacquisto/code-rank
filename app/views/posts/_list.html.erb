@@ -1,14 +1,14 @@
-<%# +posts+ come from Post.publicly_visible.for_listing. %>
+<%# +posts+ come from Post.publicly_visible.for_listing. A signed-in reader's empty list offers to write one. %>
 <% if posts.any? %>
   <ul class="post-list">
     <% posts.each do |post| %>
       <li>
-        <h3><%= link_to post.title, post_path(post) %></h3>
         <p class="post-list-meta">
-          <%= post.author.display_name %>,
           <%= date_tag post.published_at %>
+          <span><%= post.author.display_name %></span>
         </p>
-        <%= tag.p(post.summary) if post.summary.present? %>
+        <h3><%= link_to post.title, post_path(post) %></h3>
+        <%= tag.p(post.summary, class: "post-list-summary") if post.summary.present? %>
         <% if post.technologies.any? %>
           <ul class="post-technologies">
             <% post.technologies.sort_by { |technology| technology.name.to_s.downcase }.each do |technology| %>
@@ -21,4 +21,9 @@
   </ul>
 <% else %>
   <p>No posts yet.</p>
+  <% if authenticated? %>
+    <p><%= link_to "write a post", new_post_path, class: "button write-link" %></p>
+  <% else %>
+    <%= button_to "Sign in with GitHub", "/auth/github", method: :post, data: { turbo: false }, class: "button" %>
+  <% end %>
 <% end %>

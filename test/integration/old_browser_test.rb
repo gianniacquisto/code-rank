@@ -12,7 +12,7 @@ class OldBrowserTest < ActionDispatch::IntegrationTest
       get root_path, headers: { "User-Agent" => user_agent }
 
       assert_response :ok
-      assert_select "h1", "Code Rank"
+      assert_select "h1", "Architecture decisions, written down by the people who made them."
     end
   end
 end
