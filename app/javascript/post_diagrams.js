@@ -12,9 +12,10 @@ const LABEL_HTML = {
 mermaid.initialize({
   startOnLoad: false,
   securityLevel: "strict",
+  theme: "dark",
   dompurifyConfig: LABEL_HTML,
   // The author's diagram cannot override these with a directive or front matter of its own.
-  secure: ["dompurifyConfig", "secure", "securityLevel", "startOnLoad", "maxTextSize", "maxEdges", "suppressErrorRendering", "themeCSS", "themeVariables", "fontFamily", "altFontFamily"]
+  secure: ["dompurifyConfig", "secure", "securityLevel", "theme", "startOnLoad", "maxTextSize", "maxEdges", "suppressErrorRendering", "themeCSS", "themeVariables", "fontFamily", "altFontFamily"]
 })
 
 document.addEventListener("turbo:load", async () => {

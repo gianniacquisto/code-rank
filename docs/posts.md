@@ -153,7 +153,7 @@ A fenced `mermaid` block is drawn in the reader's browser. The mermaid build is 
 
 Mermaid styles what it draws with inline styles, so that page, and no other, sends `style-src 'self' 'unsafe-inline'` without a style nonce. A browser keeps the policy of the document it loaded, so the page asks Turbo for a full load on the way in and turns Turbo off for its own links and forms on the way out.
 
-Mermaid runs with `securityLevel: "strict"`, and a diagram's own directives and front matter cannot change its security settings, label rule, theme CSS or fonts.
+Mermaid runs with `securityLevel: "strict"` and `theme: "dark"`, and a diagram's own directives and front matter cannot change its security settings, label rule, theme (so a diagram cannot switch back to the light theme), theme CSS or fonts.
 
 A label may hold text, `<br>` and plain text formatting (`b`, `strong`, `i`, `em`, `u`, `s`, `del`, `sub`, `sup`, `code`, `p`, `span`), without attributes. Any other HTML is dropped, mostly keeping its text, so a label cannot put a form, an image or a style of its author's on the page. `$$` math is not supported, since it needs what the rule drops. Mermaid's own diagram statements, such as `style` and `classDef`, still colour the drawing.
 

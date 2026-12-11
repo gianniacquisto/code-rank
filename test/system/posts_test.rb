@@ -87,6 +87,25 @@ class PostsSystemTest < ApplicationSystemTestCase
     take_screenshot
   end
 
+  test "a post reads in a sans-serif body under headings in monospace, and its diagram is drawn dark" do
+    record = users(:one).posts.create!(title: "Reading", body: DIAGRAMS)
+    assert record.publish
+
+    visit post_path(record)
+
+    assert_selector "pre.mermaid svg", count: 2
+    assert evaluate_script("getComputedStyle(document.querySelector('.post-body')).fontFamily").start_with?('"IBM Plex Sans"')
+    assert evaluate_script("getComputedStyle(document.querySelector('.post-body h2')).fontFamily").start_with?('"JetBrains Mono"')
+    # Mermaid's dark theme draws light text; its default theme draws near black.
+    lightness = evaluate_script(<<~JS)
+      (() => {
+        const [r, g, b] = getComputedStyle(document.querySelector("pre.mermaid svg .nodeLabel, pre.mermaid svg text")).color.match(/\\d+/g).map(Number)
+        return (r + g + b) / 3
+      })()
+    JS
+    assert_operator lightness, :>, 128, "expected the diagram's text in the dark theme's light colour"
+  end
+
   private
     def assert_diagrams_drawn
       assert_selector "pre.mermaid svg", count: 2
