@@ -1,6 +1,6 @@
 <%# Without Turbo: the page this leads to may need a policy of its own for its diagrams. %>
 <%# The token good for any address, not only the post's: the Preview button sends the form elsewhere. %>
-<%= form_with model: post, class: "modern-form post-form", data: { turbo: false }, authenticity_token: form_authenticity_token do |form| %>
+<%= form_with model: post, class: "form post-form", data: { turbo: false }, authenticity_token: form_authenticity_token do |form| %>
   <%= render "posts/errors", post: post %>
 
   <%# The editor's script adds one for each Create picked in its [[ menu. %>
@@ -49,6 +49,6 @@
   <% save = post.new_record? ? "Save draft" : "Save" %>
   <%# Enter in a field presses the form's first button, which must save and not preview. %>
   <%= form.submit save, hidden: true %>
-  <%= form.button "Preview", type: "submit", name: nil, class: "nav-button", formaction: preview_posts_path, formtarget: "_blank", formnovalidate: true %>
-  <%= form.submit save, class: "nav-button" %>
+  <%= form.button "Preview", type: "submit", name: nil, class: "button", formaction: preview_posts_path, formtarget: "_blank", formnovalidate: true %>
+  <%= form.submit save, class: "button" %>
 <% end %>
