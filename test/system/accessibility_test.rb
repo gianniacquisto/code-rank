@@ -104,7 +104,7 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     check_page "licences"
 
     visit new_session_path
-    assert_selector "h2", text: "Sign In"
+    assert_selector "h1", text: "Sign in"
     check_page "sign in"
 
     OmniAuth.config.mock_auth[:github] = :invalid_credentials

@@ -1,4 +1,7 @@
-<div class="form-container">
-  <h2>Sign In</h2>
-  <%= button_to "Sign in with GitHub", "/auth/github", data: { turbo: false }, class: "nav-button" %>
+<% content_for :title, "Sign in - Code Rank" %>
+
+<div class="post">
+  <h1>Sign in</h1>
+  <p>Code Rank uses your GitHub account. No password is stored.</p>
+  <%= button_to "Sign in with GitHub", "/auth/github", data: { turbo: false }, class: "button" %>
 </div>

@@ -146,7 +146,8 @@ td {
 
 th {
     background-color: var(--surface);
-    color: var(--text-soft);
+    color: var(--text-dim);
+    font-weight: normal;
 }
 
 /* Header */
@@ -177,8 +178,7 @@ th {
 
 .nav-brand,
 .nav-link,
-.button,
-.nav-button {
+.button {
     text-decoration: none;
 }
 
@@ -237,10 +237,8 @@ th {
     margin: 0;
 }
 
-/* Buttons: one primary (outlined in the accent) and one secondary. .nav-button stays
-   as an alias of .button until the forms are renamed. */
+/* Buttons: one primary (outlined in the accent) and one secondary. */
 .button,
-.nav-button,
 .button-secondary {
     display: inline-block;
     padding: var(--space-2) 14px;
@@ -253,8 +251,7 @@ th {
     cursor: pointer;
 }
 
-.button:hover,
-.nav-button:hover {
+.button:hover {
     background-color: var(--accent);
     color: var(--bg);
 }
@@ -273,27 +270,12 @@ th {
 }
 
 /* Form Styling */
-.form-container {
-    max-width: 400px;
-    margin: 50px auto;
-    padding: 30px;
-    background-color: var(--surface);
-    border: 1px solid var(--line);
-    text-align: center;
-}
-
-.form-container h2 {
-    margin-top: 0;
-    margin-bottom: 25px;
-    font-size: 2em;
-}
-
-.modern-form .form-group {
+.form .form-group {
     margin-bottom: 20px;
     text-align: left;
 }
 
-.modern-form label {
+.form label {
     display: block;
     margin-bottom: var(--space-2);
     color: var(--text-soft);
@@ -551,7 +533,7 @@ th {
 }
 
 .post-source {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-mono);
 }
 
 /* The / and [[ menu under the post body, and the hint about it */
@@ -575,8 +557,9 @@ th {
 }
 
 .slash-menu li[aria-selected="true"] {
-    background-color: var(--accent);
-    color: var(--bg);
+    background-color: var(--surface);
+    color: var(--accent);
+    box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .slash-menu-kind {
@@ -609,12 +592,12 @@ th {
     font-weight: bold;
 }
 
-.modern-form .topic-choices label {
+.form .topic-choices label {
     margin-bottom: 2px;
     font-weight: normal;
 }
 
-.modern-form .topic-choices label.topic-child {
+.form .topic-choices label.topic-child {
     margin-left: 24px;
 }
 
@@ -695,6 +678,11 @@ th {
 /* A wide table scrolls by itself on a narrow screen. */
 .admin-table {
     overflow-x: auto;
+}
+
+.admin-table table {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
 }
 
 /* Lists: home, posts, topics, technologies */
