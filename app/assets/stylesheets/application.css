@@ -334,31 +334,44 @@ th {
     margin-bottom: 5px;
 }
 
-/* Posts */
+/* Posts: a monospace frame around a sans-serif body */
 .post {
-    max-width: 760px;
-    margin: 30px auto;
-    padding: 0 16px;
-    line-height: 1.6;
+    max-width: var(--measure);
+    margin: 0 auto;
+    font-family: var(--font-mono);
     overflow-wrap: break-word;
+}
+
+.post-path {
+    margin: 0 0 var(--space-2);
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+.post h1 {
+    margin: 0 0 var(--space-3);
+    overflow-wrap: anywhere;
 }
 
 .post-status {
     border: 1px solid var(--danger);
     background-color: var(--surface);
-    padding: 10px 15px;
+    padding: var(--space-2) var(--space-4);
 }
 
-.post-summary,
-.post-license {
-    color: var(--text-dim);
+.post-summary {
+    margin: 0 0 var(--space-3);
+    color: var(--text-soft);
 }
 
 .post-author {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-2);
+    color: var(--text-dim);
+    font-size: 13px;
 }
 
 .post-author img {
@@ -367,22 +380,89 @@ th {
 
 .post-technologies,
 .post-topics {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 8px;
-    list-style: none;
+    gap: 0 var(--space-2);
+    margin: 0 var(--space-3) var(--space-2) 0;
     padding: 0;
+    list-style: none;
+    font-size: 13px;
 }
 
-.post-technologies li,
-.post-topics li {
-    border: 1px solid var(--line);
-    padding: 2px 10px;
+.post-topics a::before,
+.post-technologies a::before {
+    content: "[";
+}
+
+.post-topics a::after,
+.post-technologies a::after {
+    content: "]";
+}
+
+.post-topics a,
+.post-technologies a {
+    text-decoration: none;
+}
+
+.post-topics a:hover,
+.post-technologies a:hover {
+    text-decoration: underline;
 }
 
 .post-actions {
     display: flex;
-    gap: 15px;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-3) 0;
+}
+
+/* The body reads as an article: sans-serif, larger, looser. */
+.post-body {
+    margin-top: var(--space-5);
+    font-family: var(--font-body);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4,
+.post-body h5,
+.post-body h6 {
+    font-family: var(--font-mono);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.post-body :is(h1, h2, h3, h4, h5, h6)::before {
+    /* The "/ \"\"" alternative text keeps the marker out of the heading's accessible name. */
+    content: "## " / "";
+    color: var(--accent);
+}
+
+.post-body a {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.post-body a:hover {
+    color: var(--text);
+}
+
+.post-body blockquote {
+    margin: var(--space-4) 0;
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--accent);
+    color: var(--text-soft);
+}
+
+.post-body code {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
 }
 
 .post-body img,
@@ -394,8 +474,22 @@ th {
 .post-body pre,
 .mcp-connect pre {
     overflow-x: auto;
-    padding: 12px;
+    padding: var(--space-3);
     background-color: var(--surface);
+}
+
+.post-body pre {
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.post-body pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
 }
 
 /* A wide table scrolls by itself on a narrow screen. */
@@ -403,14 +497,57 @@ th {
     overflow-x: auto;
 }
 
+.post-body th,
+.post-body td {
+    border: 1px solid var(--line);
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+}
+
+.post-body th {
+    background-color: var(--surface);
+}
+
+.post-body table {
+    border-collapse: collapse;
+}
+
+.post-body .footnotes {
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 16px;
+}
+
+.post-body ul:has(input[type="checkbox"]),
+.post-body li:has(> input[type="checkbox"]) {
+    list-style: none;
+}
+
+.post-body li > input[type="checkbox"] {
+    margin: 0 var(--space-2) 0 0;
+    accent-color: var(--accent);
+}
+
+/* Mermaid draws its own dark theme on the page background. */
 .post-body pre.mermaid {
     background: none;
+    border: 0;
     text-align: center;
 }
 
 .post-body .anchor {
-    margin-left: 8px;
+    margin-left: var(--space-2);
     color: var(--text-dim);
+}
+
+.post-license {
+    border-top: 1px solid var(--line);
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    color: var(--text-dim);
+    font-size: 13px;
 }
 
 .post-source {
@@ -460,10 +597,6 @@ th {
     .editor-hint {
         display: none;
     }
-}
-
-.post-topics li {
-    background-color: var(--surface);
 }
 
 .topic-choices {
@@ -562,12 +695,6 @@ th {
 /* A wide table scrolls by itself on a narrow screen. */
 .admin-table {
     overflow-x: auto;
-}
-
-.post-license {
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-    margin-top: 30px;
 }
 
 /* Lists: home, posts, topics, technologies */
