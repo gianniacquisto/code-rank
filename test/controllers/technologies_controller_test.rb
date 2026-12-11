@@ -21,11 +21,11 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".technology-description", "A web framework."
     assert_select ".technology-homepage a[href='https://rubyonrails.org'][rel='nofollow ugc']"
     assert_select ".github-facts a[href='https://github.com/rails/rails'][rel='nofollow ugc']", "rails/rails"
-    assert_select ".github-facts", /57,123 stars/
+    assert_select ".github-facts", /Stars 57,123/
     assert_select ".github-facts", /from GitHub, as of December 5, 2026/
     assert_select ".github-facts", /Last active December 1, 2026/
-    assert_select ".github-facts", /License: MIT/
-    assert_select ".github-facts", /Language: Ruby/
+    assert_select ".github-facts", /License MIT/
+    assert_select ".github-facts", /Language Ruby/
     assert_select ".badge", false
     assert_not_includes response.body, "Ruby on Rails"
   end
@@ -51,7 +51,7 @@ class TechnologiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".technology-description", /Ruby on <Rails>/
     assert_select ".technology-description", /from GitHub, as of December 5, 2026/
-    assert_select ".github-facts", /1 star\b/
+    assert_select ".github-facts", /Stars 1\b/
   end
 
   test "badges what is unreviewed and what is archived" do

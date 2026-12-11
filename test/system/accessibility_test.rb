@@ -49,6 +49,7 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     long = published_post(users(:two), title: LONG_TITLE)
 
     visit root_path
+    assert_selector "h1", text: "Architecture decisions, written down by the people who made them."
     assert_selector "h2", text: "Connect your agent"
     check_page "home"
 
@@ -81,6 +82,7 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     visit topic_path(topics(:data))
     assert_selector "h1", text: "Data"
     assert_text "No posts yet."
+    within("main") { assert_button "Sign in with GitHub" }
     check_page "topic with no posts"
 
     visit technologies_path
@@ -234,7 +236,7 @@ class AccessibilitySystemTest < ApplicationSystemTestCase
     take_screenshot
 
     [ [ "./Posts", posts_path, "Posts" ], [ "./Topics", topics_path, "Topics" ],
-      [ "./Technologies", technologies_path, "Technologies" ], [ "code-rank_", root_path, "Code Rank" ] ].each do |link, path, heading|
+      [ "./Technologies", technologies_path, "Technologies" ], [ "code-rank_", root_path, "Architecture decisions" ] ].each do |link, path, heading|
       tab_to "nav a", link
       press :enter
       assert_current_path path

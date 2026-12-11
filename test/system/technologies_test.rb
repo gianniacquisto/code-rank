@@ -24,11 +24,29 @@ class TechnologiesSystemTest < ApplicationSystemTestCase
 
     assert_selector "h1", text: "rails"
     assert_selector ".technology-description", text: "from GitHub, as of December 5, 2026"
-    assert_selector ".github-facts", text: "57,123 stars"
+    assert_selector ".github-facts", text: /Stars\s+57,123/
     assert_selector ".technology-links li", text: "Homegrown is based on rails"
     assert_selector ".technology-topics a", text: "Web dev"
     assert_selector ".post-list h3 a", text: "How we deploy"
     take_screenshot
+  end
+
+  test "the sort marks the active sort and reorders the rows" do
+    names = -> { all("#technologies h3 a").map(&:text) }
+    visit technologies_path
+    assert_selector ".technology-sort a[aria-current]", text: "Name"
+    by_name = names.call
+    assert_equal by_name.sort_by(&:downcase), by_name
+
+    click_link "GitHub stars"
+    assert_selector ".technology-sort a[aria-current]", text: "GitHub stars"
+    assert_equal 1, all(".technology-sort a[aria-current]").size
+    assert_equal "rails", names.call.first
+
+    click_link "Posts"
+    assert_selector ".technology-sort a[aria-current]", text: "Posts"
+    assert_equal [ "Homegrown", "rails" ], names.call.first(2).sort_by(&:downcase)
+    assert_equal by_name.size, names.call.size
   end
 
   test "a draft's new technology shows to its author and not to a visitor" do

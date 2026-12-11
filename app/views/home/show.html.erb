@@ -1,21 +1,33 @@
-<div class="post home">
-  <h1>Code Rank</h1>
-  <p><%= ApplicationHelper::DEFAULT_DESCRIPTION %></p>
+<div class="home">
+  <p class="prompt" aria-hidden="true">$ cat README</p>
+  <h1>Architecture decisions, written down by the people who made them.</h1>
+  <p class="home-lede">Read the reports here, or let your agent query them over MCP before it suggests a stack.</p>
 
-  <h2>Latest posts</h2>
-  <%= render "posts/list", posts: @posts %>
-  <p><%= link_to "All posts", posts_path %></p>
+  <div class="home-columns">
+    <section class="home-posts">
+      <p class="prompt" aria-hidden="true">$ ls posts --sort=newest</p>
+      <h2 class="sr-only">Latest posts</h2>
+      <%= render "posts/list", posts: @posts %>
+      <p class="more"><%= link_to "more --all", posts_path %></p>
+    </section>
 
-  <h2>Topics</h2>
-  <%= render "topics/list", topics: @topics %>
-  <p><%= link_to "All topics", topics_path %></p>
+    <aside class="home-aside" aria-label="Topics and MCP">
+      <section>
+        <p class="prompt" aria-hidden="true">$ tree topics</p>
+        <h2 class="sr-only">Topics</h2>
+        <%= render "topics/list", topics: @topics %>
+        <p class="more"><%= link_to "all topics", topics_path %></p>
+      </section>
 
-  <section class="mcp-connect">
-    <h2>Connect your agent</h2>
-    <p>AI agents search and read these posts over MCP at <code><%= mcp_url %></code>. It is read-only and needs no account.</p>
-    <p>Claude Code:</p>
-    <pre tabindex="0"><code>claude mcp add --transport http code-rank <%= mcp_url %></code></pre>
-    <p>Cursor, in <code>~/.cursor/mcp.json</code> or a project's <code>.cursor/mcp.json</code>:</p>
-    <pre tabindex="0"><code><%= JSON.pretty_generate(mcpServers: { "code-rank" => { url: mcp_url } }) %></code></pre>
-  </section>
+      <section class="mcp-connect" id="connect-your-agent">
+        <p class="prompt" aria-hidden="true">$ connect --agent</p>
+        <h2>Connect your agent</h2>
+        <p>AI agents search and read these posts over MCP at <code><%= mcp_url %></code>. It is read-only and needs no account.</p>
+        <p>Claude Code:</p>
+        <pre tabindex="0"><code>claude mcp add --transport http code-rank <%= mcp_url %></code></pre>
+        <p>Cursor, in <code>~/.cursor/mcp.json</code> or a project's <code>.cursor/mcp.json</code>:</p>
+        <pre tabindex="0"><code><%= JSON.pretty_generate(mcpServers: { "code-rank" => { url: mcp_url } }) %></code></pre>
+      </section>
+    </aside>
+  </div>
 </div>

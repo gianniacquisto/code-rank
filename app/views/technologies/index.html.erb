@@ -1,27 +1,34 @@
 <% content_for :title, "Technologies - Code Rank" %>
 
-<h1>Technologies</h1>
+<div class="page">
+  <h1>Technologies</h1>
 
-<p class="technology-sort">
-  Sort by:
-  <% TechnologiesController::SORTS.each do |sort, label| %>
-    <%= link_to label, url_for(sort: sort), aria: { current: (sort == @sort).presence } %>
-  <% end %>
-</p>
-
-<div id="technologies">
-  <ul class="project-list">
-    <% @technologies.each do |technology| %>
-      <li class="project-card">
-        <h3><%= link_to technology.name, technology_path(technology) %></h3>
-        <% unless technology.reviewed? %>
-          <span class="badge">unreviewed</span>
-        <% end %>
-        <% if technology.github_repo && technology.github_stars %>
-          <p><%= pluralize number_with_delimiter(technology.github_stars), "star" %> on GitHub, as of <%= date_tag technology.github_fetched_at %></p>
-        <% end %>
-        <p><%= pluralize @post_counts.fetch(technology.id, 0), "post" %></p>
-      </li>
+  <p class="technology-sort">
+    <span aria-hidden="true">$ ls technologies --sort=</span>
+    <span class="sr-only">Sort by:</span>
+    <% TechnologiesController::SORTS.each do |sort, label| %>
+      <%= link_to label, url_for(sort: sort), aria: { current: (sort == @sort).presence } %>
     <% end %>
-  </ul>
+  </p>
+
+  <div id="technologies">
+    <ul class="technology-list">
+      <% @technologies.each do |technology| %>
+        <li>
+          <div class="technology-name">
+            <h3><%= link_to technology.name, technology_path(technology) %></h3>
+            <% unless technology.reviewed? %>
+              <span class="badge">unreviewed</span>
+            <% end %>
+          </div>
+          <p class="technology-figures">
+            <% if technology.github_repo && technology.github_stars %>
+              <span><%= pluralize number_with_delimiter(technology.github_stars), "star" %> on GitHub, as of <%= date_tag technology.github_fetched_at %></span>
+            <% end %>
+            <span><%= pluralize @post_counts.fetch(technology.id, 0), "post" %></span>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </div>

@@ -15,26 +15,27 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "p", "Code Rank is open knowledge on technology choices: practitioners write up what they built and why they chose its parts, " \
-      "and anyone, people or AI agents, can read it."
+    assert_select "h1", "Architecture decisions, written down by the people who made them."
     assert_equal posts.reverse.first(10).map { |post| post_path(post) }, css_select(".post-list h3 a").map { |link| link["href"] }
     assert_select ".post-list > li:first-child", /User One/
     assert_select ".post-list > li:first-child", /Summary 11\./
     assert_equal %w[ django rails ], css_select(".post-list > li:first-child .post-technologies a").map(&:text)
     assert_select ".post-list > li:first-child a[href=?]", technology_path(technologies(:rails)), "rails"
-    assert_select "main a[href=?]", posts_path, "All posts"
+    assert_select "main a[href=?]", posts_path, "more --all"
   end
 
-  test "root topics are listed by name with the public posts of each and its children, zero included" do
+  test "topics are a tree by name with the public posts of each and its children, zero included" do
     create_post("Root and child", topics: [ topics(:ai), topics(:llms) ])
     create_post("Child", topics: [ topics(:llms) ])
     create_post("Draft", publish: false, topics: [ topics(:data) ])
 
     get root_path
 
-    assert_equal [ "AI 2 posts", "Data 0 posts", "Web dev 0 posts" ], css_select(".topic-list li").map { |item| item.text.squish }
+    assert_equal [ "AI 2 posts", "LLMs 2 posts", "Data 0 posts", "Web dev 0 posts" ], css_select(".topic-row").map { |item| item.text.squish }
+    assert_select ".topic-list > li > ul .topic-row a[href=?]", topic_path(topics(:llms)), "LLMs"
     assert_select ".topic-list a[href=?]", topic_path(topics(:ai)), "AI"
-    assert_select "main a[href=?]", topics_path, "All topics"
+    assert_select "#connect-your-agent h2", "Connect your agent"
+    assert_select "main a[href=?]", topics_path, "all topics"
   end
 
   test "without posts it says so" do

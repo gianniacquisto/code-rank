@@ -149,41 +149,6 @@ th {
     color: var(--text-soft);
 }
 
-/* Project List and Card Styling (the technologies list, restyled by its own ticket) */
-.project-list {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-}
-
-.project-card {
-    border: 1px solid var(--line);
-    padding: var(--space-4);
-    background-color: var(--surface);
-}
-
-.project-card h3 {
-    margin-top: 0;
-    margin-bottom: 10px;
-}
-
-.project-card p {
-    margin-bottom: 5px;
-    line-height: 1.5;
-}
-
-.project-card p strong {
-    color: var(--text-soft);
-}
-
-.project-card a {
-    word-break: break-all;
-    /* Ensures long URLs wrap */
-}
-
 /* Header */
 .main-nav {
     border-bottom: 1px solid var(--line);
@@ -520,37 +485,8 @@ th {
     margin-left: 24px;
 }
 
-.post-list {
-    list-style: none;
-    padding: 0;
-}
-
-.post-list > li {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
-}
-
-.post-list h3 {
-    margin-bottom: 0;
-}
-
-.topic-parent,
-.post-list-meta {
+.topic-parent {
     margin: 0;
-    color: var(--text-dim);
-}
-
-.topic-list {
-    list-style: none;
-    padding: 0;
-}
-
-.topic-list .topic-child {
-    margin-left: 24px;
-}
-
-.post-count {
-    margin-left: 8px;
     color: var(--text-dim);
 }
 
@@ -613,17 +549,6 @@ th {
     font-size: 0.85em;
 }
 
-.technology-sort {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.technology-sort a[aria-current] {
-    font-weight: bold;
-    text-decoration: underline;
-}
-
 .technology-links {
     list-style: none;
     padding: 0;
@@ -643,4 +568,301 @@ th {
     border-top: 1px solid var(--line);
     padding-top: 12px;
     margin-top: 30px;
+}
+
+/* Lists: home, posts, topics, technologies */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* A shell prompt is decoration: aria-hidden in the markup. */
+.prompt {
+    margin: 0 0 var(--space-3);
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+.page {
+    min-width: 0;
+}
+
+.home h1 {
+    max-width: 900px;
+    margin: 0 0 var(--space-4);
+    font-size: 40px;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+.home-lede {
+    max-width: 760px;
+    margin: 0 0 var(--space-7);
+    color: var(--text-dim);
+}
+
+.home-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6) 40px;
+}
+
+.home-posts {
+    flex: 999 1 560px;
+    min-width: 0;
+}
+
+.home-aside {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.home-aside > section + section {
+    margin-top: var(--space-6);
+}
+
+.more {
+    margin: var(--space-4) 0 0;
+    font-size: 14px;
+}
+
+.mcp-connect h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 16px;
+}
+
+.mcp-connect p {
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.mcp-connect pre {
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* The post list */
+.post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+}
+
+.post-list > li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.post-list-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+.post-list h3 {
+    margin: var(--space-1) 0 6px;
+    font-size: 20px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.post-list h3 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.post-list h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.post-list-summary {
+    margin: 0 0 var(--space-2);
+    color: var(--text-soft);
+    font-size: 14px;
+}
+
+/* Technology tags read as [name] links. */
+.post-list .post-technologies,
+.topic-technologies {
+    gap: 0 var(--space-2);
+    margin: 0;
+    font-size: 13px;
+}
+
+.post-list .post-technologies li,
+.topic-technologies li {
+    border: 0;
+    padding: 0;
+    background: none;
+}
+
+.post-list .post-technologies a::before,
+.topic-technologies a::before {
+    content: "[";
+}
+
+.post-list .post-technologies a::after,
+.topic-technologies a::after {
+    content: "]";
+}
+
+.post-list .post-technologies a,
+.topic-technologies a {
+    text-decoration: none;
+}
+
+.post-list .post-technologies a:hover,
+.topic-technologies a:hover {
+    text-decoration: underline;
+}
+
+/* The topics tree: nested lists, children indented under their parent. */
+.topic-list,
+.topic-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    line-height: 1.7;
+}
+
+.topic-list ul {
+    margin-left: var(--space-5);
+}
+
+.topic-list a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.topic-list a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.post-count {
+    margin-left: var(--space-2);
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+/* The technologies list: rows, not cards */
+.technology-sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+.technology-sort a {
+    color: var(--text-soft);
+}
+
+.technology-sort a[aria-current] {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.technology-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+}
+
+.technology-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.technology-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    min-width: 0;
+}
+
+.technology-list h3 {
+    margin: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.technology-list h3 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.technology-list h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.technology-figures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--space-4);
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: right;
+}
+
+/* The technology page's GitHub facts */
+.github-details {
+    margin: 0 0 var(--space-3);
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+.github-details div {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.github-details dt {
+    min-width: 7em;
+}
+
+.github-details dd {
+    margin: 0;
+}
+
+/* Below these widths the home page is one column and a technology's figures drop
+   under its name. */
+@media (max-width: 860px) {
+    .home h1 {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .technology-figures {
+        flex-basis: 100%;
+        justify-content: flex-start;
+        text-align: left;
+    }
 }
